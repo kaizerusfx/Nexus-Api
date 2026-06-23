@@ -21,14 +21,14 @@ export default async function KeysPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="API 密钥"
+        title="API Keys"
         sub={
           <>
-            <span>{all.length} 个密钥</span>
+            <span>{all.length} Keys</span>
             <span className="sep">/</span>
-            <span>{active} 个活跃</span>
+            <span>{active} Active</span>
             <span className="sep">/</span>
-            <span>{disabled} 个已停用</span>
+            <span>{disabled} Disabled</span>
           </>
         }
       />

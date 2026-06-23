@@ -7,14 +7,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettingsAsync().catch(() => ({ siteName: "api-proxy", siteLogoUrl: "" }));
   return {
     title: settings.siteName,
-    description: "Claude / OpenAI API 中转站",
+    description: "Unified API gateway for Claude & OpenAI — one endpoint, reliable access, clear usage tracking.",
     icons: settings.siteLogoUrl ? { icon: settings.siteLogoUrl, shortcut: settings.siteLogoUrl, apple: settings.siteLogoUrl } : undefined,
   };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="en">
       <body>
         <ToastProvider>
           {children}

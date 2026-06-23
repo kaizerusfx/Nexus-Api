@@ -9,11 +9,11 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     const user = await requireUser();
     const { id } = await ctx.params;
     const body = await req.json().catch(() => null);
-    if (!body) return NextResponse.json({ error: "无更新字段" }, { status: 400 });
+    if (!body) return NextResponse.json({ error: "No fields to update" }, { status: 400 });
     if (usePostgres()) {
       const { pgDb, pgSchema } = await import("@/lib/db/pg");
       const row = (await pgDb.select().from(pgSchema.keys).where(eq(pgSchema.keys.id, id)).limit(1))[0];
-      if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+      if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
       if (!isAdmin(user) && row.userId !== user.id) return NextResponse.json({ error: "无权操作该密钥" }, { status: 403 });
       const update: Partial<typeof pgSchema.keys.$inferInsert> = {};
       if (body.status === "active" || body.status === "disabled") update.status = body.status;
@@ -21,7 +21,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
       if (body.rateLimitRpm !== undefined) update.rateLimitRpm = Math.max(0, Number(body.rateLimitRpm) || 0);
       if (body.rateLimitTpm !== undefined) update.rateLimitTpm = Math.max(0, Number(body.rateLimitTpm) || 0);
       if (body.maxConcurrency !== undefined) update.maxConcurrency = Math.max(0, Number(body.maxConcurrency) || 0);
-      if (Object.keys(update).length === 0) return NextResponse.json({ error: "无更新字段" }, { status: 400 });
+      if (Object.keys(update).length === 0) return NextResponse.json({ error: "No fields to update" }, { status: 400 });
       await pgDb.update(pgSchema.keys).set(update).where(eq(pgSchema.keys.id, id));
       const events = [];
       if (update.status) events.push(update.status === "active" ? `启用密钥 ${row.name}` : `停用密钥 ${row.name}`);
@@ -31,7 +31,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
       return NextResponse.json({ ok: true });
     }
     const row = db.select().from(schema.keys).where(eq(schema.keys.id, id)).get();
-    if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (!isAdmin(user) && row.userId !== user.id) return NextResponse.json({ error: "无权操作该密钥" }, { status: 403 });
 
     const update: Partial<typeof schema.keys.$inferInsert> = {};
@@ -40,7 +40,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     if (body.rateLimitRpm !== undefined) update.rateLimitRpm = Math.max(0, Number(body.rateLimitRpm) || 0);
     if (body.rateLimitTpm !== undefined) update.rateLimitTpm = Math.max(0, Number(body.rateLimitTpm) || 0);
     if (body.maxConcurrency !== undefined) update.maxConcurrency = Math.max(0, Number(body.maxConcurrency) || 0);
-    if (Object.keys(update).length === 0) return NextResponse.json({ error: "无更新字段" }, { status: 400 });
+    if (Object.keys(update).length === 0) return NextResponse.json({ error: "No fields to update" }, { status: 400 });
 
     db.update(schema.keys).set(update).where(eq(schema.keys.id, id)).run();
     const events = [];
@@ -64,14 +64,14 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
     if (usePostgres()) {
       const { pgDb, pgSchema } = await import("@/lib/db/pg");
       const row = (await pgDb.select().from(pgSchema.keys).where(eq(pgSchema.keys.id, id)).limit(1))[0];
-      if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+      if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
       if (!isAdmin(user) && row.userId !== user.id) return NextResponse.json({ error: "无权操作该密钥" }, { status: 403 });
       await pgDb.delete(pgSchema.keys).where(eq(pgSchema.keys.id, id));
       await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `删除密钥 ${row.name}`, actor: user.username });
       return NextResponse.json({ ok: true });
     }
     const row = db.select().from(schema.keys).where(eq(schema.keys.id, id)).get();
-    if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (!isAdmin(user) && row.userId !== user.id) return NextResponse.json({ error: "无权操作该密钥" }, { status: 403 });
     db.delete(schema.keys).where(eq(schema.keys.id, id)).run();
     db.insert(schema.activities).values({

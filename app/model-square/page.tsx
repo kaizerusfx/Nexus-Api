@@ -18,9 +18,9 @@ export default async function ModelSquarePage() {
       <main className="model-square-shell">
         <section className="model-square-hero">
           <span className="landing-kicker mono">model square</span>
-          <h1>{settings.siteName} 模型广场</h1>
-          <p>这里展示当前开放接入的模型。列表由后台模型管理控制，仅展示已启用且设置为前台可见的模型。</p>
-          <div className="model-square-stats mono" aria-label="模型统计">
+          <h1>{settings.siteName} Model Square</h1>
+          <p>Browse all publicly available models. The catalog is managed from the admin panel — only enabled and visible models are shown here.</p>
+          <div className="model-square-stats mono" aria-label="Model Stats">
             <span>{models.length} models</span>
             <span>{claude.length} claude</span>
             <span>{openai.length} openai</span>
@@ -30,9 +30,9 @@ export default async function ModelSquarePage() {
         {models.length === 0 ? (
           <section className="model-square-empty">
             <span className="landing-kicker mono">empty catalog</span>
-            <h2>暂未开放展示模型。</h2>
-            <p>管理员可以在后台「模型」页面启用模型，并打开展示开关后，这里会自动出现。</p>
-            <Link className="btn" href="/docs">查看接入文档</Link>
+            <h2>No models available yet.</h2>
+            <p>Admins can enable models and toggle visibility in the Models page. They will appear here automatically.</p>
+            <Link className="btn" href="/docs">View API Docs</Link>
           </section>
         ) : (
           <div className="model-square-sections">

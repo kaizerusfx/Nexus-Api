@@ -51,22 +51,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <>
       <div className="container data-container">
         <PageHead
-          title="我的状态"
+          title="My Status"
           sub={
             <>
               <span>{user.displayName || user.username}</span>
               <span className="sep">/</span>
-              <span>个人 API 使用概览</span>
+              <span>Personal API Usage Overview</span>
             </>
           }
           actions={
             <>
               <Link href="/keys" className="btn">
-                管理密钥 <span className="mono kbd">K</span>
+                Manage Keys <span className="mono kbd">K</span>
               </Link>
               <RedeemGiftCardModal />
               <Link href="/logs" className="btn">
-                查看日志 <span className="mono kbd">L</span>
+                View Logs <span className="mono kbd">L</span>
               </Link>
             </>
           }
@@ -76,74 +76,74 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         <div className="stat-strip">
           <Stat
-            label="请求量"
+            label="Requests"
             value={fmtNum(stats.requests24h)}
             delta={stats.requestsDelta}
-            deltaSuffix="较昨天"
+            deltaSuffix="vs yesterday"
           />
           <Stat
-            label="进行中"
+            label="In Progress"
             value={fmtNum(stats.activeConversations)}
-            extra={<span>当前未完成请求</span>}
+            extra={<span>Active ongoing requests</span>}
           />
           <Stat
-            label="余额"
+            label="Balance"
             value={fmtUsd(balanceUsd)}
-            extra={<span>已用 {fmtUsd(usedUsd)}</span>}
+            extra={<span>Used {fmtUsd(usedUsd)}</span>}
           />
           <Stat
-            label="成功率"
+            label="Success Rate"
             value={stats.successRate.toFixed(1)}
             unit="%"
             delta={stats.successDelta}
-            deltaSuffix="14:02 出现 429"
+            deltaSuffix="429 at 14:02"
             downIsGood
           />
           <Stat
-            label="P50 延迟"
+            label="P50 Latency"
             value={String(stats.p50)}
             unit="ms"
             delta={stats.p50Delta}
-            deltaSuffix="渠道 2 已预热"
+            deltaSuffix="Channel 2 warmed up"
             downIsGood
           />
           <Stat
-            label="Token"
+            label="Tokens"
             value={fmtTokenValue(stats.tokensIn + stats.tokensOut + stats.cacheReadTokens + stats.cacheCreationTokens)}
             extra={
               <>
-                <span>输入 {fmtTokenValue(stats.tokensIn)}</span>
+                <span>Input {fmtTokenValue(stats.tokensIn)}</span>
                 <span className="dim">·</span>
-                <span>输出 {fmtTokenValue(stats.tokensOut)}</span>
+                <span>Output {fmtTokenValue(stats.tokensOut)}</span>
               </>
             }
           />
           <Stat
-            label="缓存命中率"
+            label="Cache Hit Rate"
             value={stats.cacheHit.toFixed(1)}
             unit="%"
-            extra={<span>命中 {stats.cacheReadTokens.toFixed(2)}M · 创建 {stats.cacheCreationTokens.toFixed(2)}M</span>}
+            extra={<span>Hit {stats.cacheReadTokens.toFixed(2)}M · Created {stats.cacheCreationTokens.toFixed(2)}M</span>}
           />
           <Stat
-            label="费用"
+            label="Cost"
             value={`$${Math.floor(stats.cost)}`}
             smallValue={stats.cost.toFixed(2).split(".")[1]}
-            extra={<span>按模型定价计算</span>}
+            extra={<span>Based on model pricing</span>}
           />
         </div>
 
         <section className="section throughput-section">
-          <h2>Token 消耗趋势</h2>
+          <h2>Token Consumption Trend</h2>
           <UserTokenChart data={detail?.stats.tokenSeries ?? []} />
         </section>
 
         <section className="section" style={{ marginTop: 32 }}>
-          <h2>我的 API Key 消耗</h2>
+          <h2>My API Key Consumption</h2>
           <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>名称</th><th>前缀</th><th>请求</th><th>Token</th><th>费用</th><th>最后使用</th></tr></thead>
+            <thead><tr><th>Name</th><th>Prefix</th><th>Requests</th><th>Tokens</th><th>Cost</th><th>Last Used</th></tr></thead>
             <tbody>
-              {keyRows.length === 0 && <tr><td colSpan={6} className="empty">暂无绑定 Key</td></tr>}
+              {keyRows.length === 0 && <tr><td colSpan={6} className="empty">No keys bound</td></tr>}
               {keyRows.map(k => <tr key={k.id}><td>{k.name}</td><td className="mono dim">{k.prefix}</td><td className="mono">{k.requests.toLocaleString()}</td><td className="mono">{fmtTokenValue(k.tokens / 1_000_000)}</td><td className="mono">${k.cost.toFixed(4)}</td><td className="mono dim">{k.last ? formatShanghaiDateTime(k.last) : "—"}</td></tr>)}
             </tbody>
           </table>
@@ -151,11 +151,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </section>
 
         <section className="section" style={{ marginTop: 32 }}>
-          <h2>我的模型消耗</h2>
+          <h2>My Model Consumption</h2>
           <table className="table model-stats-table">
-            <thead><tr><th>模型</th><th>请求</th><th>Token</th><th>输入</th><th>输出</th><th>费用</th></tr></thead>
+            <thead><tr><th>Model</th><th>Requests</th><th>Tokens</th><th>Input</th><th>Output</th><th>Cost</th></tr></thead>
             <tbody>
-              {stats.modelStats.length === 0 && <tr><td colSpan={6} className="empty">暂无模型使用数据</td></tr>}
+              {stats.modelStats.length === 0 && <tr><td colSpan={6} className="empty">No model usage data</td></tr>}
               {stats.modelStats.map(m => <tr key={`${m.provider}:${m.model}`}><td className="mono">{m.model}</td><td className="mono">{m.requests.toLocaleString()}</td><td className="mono">{fmtTokenValue(m.totalTokens / 1_000_000)}</td><td className="mono dim">{fmtTokenValue(m.tokensIn / 1_000_000)}</td><td className="mono dim">{fmtTokenValue(m.tokensOut / 1_000_000)}</td><td className="mono">${m.cost.toFixed(4)}</td></tr>)}
             </tbody>
           </table>

@@ -6,8 +6,8 @@ export default async function SettingsPage() {
   return (
     <section>
       <div className="section-title">
-        <h1>系统设置</h1>
-        <p>集中管理调试、重试等运行配置。</p>
+        <h1>System Settings</h1>
+        <p>Manage debug, retry, and other runtime configurations.</p>
       </div>
       <SettingsForm />
     </section>

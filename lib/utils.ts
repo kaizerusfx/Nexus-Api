@@ -18,13 +18,13 @@ export function fmtRelativeTime(ts: number | null): string {
   if (!ts) return "—";
   const diff = Date.now() - ts;
   const s = Math.floor(diff / 1000);
-  if (s < 60) return `${s} 秒前`;
+  if (s < 60) return `${s}s ago`;
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m} 分钟前`;
+  if (m < 60) return `${m}m ago`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} 小时前`;
+  if (h < 24) return `${h}h ago`;
   const d = Math.floor(h / 24);
-  return `${d} 天前`;
+  return `${d}d ago`;
 }
 
 export function fmtClockStamp(ts: number) {
@@ -32,12 +32,12 @@ export function fmtClockStamp(ts: number) {
 }
 
 export function fmtClockWithZone(d = new Date()) {
-  return `${fmtClock(d)} · 北京时间`;
+  return `${fmtClock(d)} · CST`;
 }
 
 export function statusLabel(s: number) {
-  if (s === 0) return "断网";
-  if (s === 499) return "取消";
+  if (s === 0) return "network-error";
+  if (s === 499) return "cancelled";
   if (s < 300) return String(s);
   if (s < 500) return String(s);
   return String(s);

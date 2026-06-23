@@ -9,14 +9,14 @@ export default async function ModelsPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="模型"
+        title="Models"
         sub={
           <>
-            <span>名称</span>
+            <span>Name</span>
             <span className="sep">/</span>
-            <span>展示与启用</span>
+            <span>Display & Enable</span>
             <span className="sep">/</span>
-            <span>映射模型独立配置</span>
+            <span>Mapping model config</span>
           </>
         }
       />

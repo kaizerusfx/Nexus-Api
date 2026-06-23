@@ -44,9 +44,9 @@ export async function POST() {
 
   if (usePostgres()) {
     const { pgDb, pgSchema } = await import("@/lib/db/pg");
-    await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `批量测试 ${reached}/${results.length} 个渠道可达`, actor: actor.username });
+    await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `Batch tested ${reached}/${results.length} channels reachable`, actor: actor.username });
   } else {
-    db.insert(schema.activities).values({ ts: Date.now(), event: `批量测试 ${reached}/${results.length} 个渠道可达`, actor: actor.username }).run();
+    db.insert(schema.activities).values({ ts: Date.now(), event: `Batch tested ${reached}/${results.length} channels reachable`, actor: actor.username }).run();
   }
 
   return NextResponse.json({

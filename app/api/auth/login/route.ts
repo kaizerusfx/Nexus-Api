@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const account = typeof body.account === "string" ? body.account.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  if (!account || !password) return NextResponse.json({ error: "请输入账号和密码" }, { status: 400 });
+  if (!account || !password) return NextResponse.json({ error: "Please enter account and password" }, { status: 400 });
 
   const user = usePostgres()
     ? await (async () => {
@@ -17,10 +17,10 @@ export async function POST(req: NextRequest) {
     })()
     : db.select().from(schema.users).where(or(eq(schema.users.username, account), eq(schema.users.email, account))).get();
   if (!user || !verifyPassword(password, user.passwordHash)) {
-    return NextResponse.json({ error: "账号或密码错误" }, { status: 401 });
+    return NextResponse.json({ error: "Incorrect account or password" }, { status: 401 });
   }
-  if (user.status === "pending") return NextResponse.json({ error: "邮箱尚未验证" }, { status: 403 });
-  if (user.status !== "active") return NextResponse.json({ error: "账号已禁用" }, { status: 403 });
+  if (user.status === "pending") return NextResponse.json({ error: "Email not yet verified" }, { status: 403 });
+  if (user.status !== "active") return NextResponse.json({ error: "Account disabled" }, { status: 403 });
 
   const res = NextResponse.json({ id: user.id, username: user.username, displayName: user.displayName, role: user.role });
   res.cookies.set("userId", user.id, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 30 * 24 * 60 * 60 });

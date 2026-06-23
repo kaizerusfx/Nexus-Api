@@ -15,14 +15,14 @@ export async function Topbar() {
   return (
     <>
       <header className="topbar">
-        <Link href="/" className="brand" aria-label={`${settings.siteName} 首页`}>
+        <Link href="/" className="brand" aria-label={`${settings.siteName} Home`}>
           <SiteLogo logoUrl={settings.siteLogoUrl} alt={settings.siteName} />
           <span>{settings.siteName}</span>
         </Link>
         <NavTabs isAdmin={user ? isAdmin(user) : false} />
         <div className="topbar-right">
           <Clock />
-          <UserMenu label={user?.displayName || user?.username || "未登录"} />
+          <UserMenu label={user?.displayName || user?.username || "Not signed in"} />
         </div>
       </header>
       <AnnouncementSurface announcement={announcement} scope="app" />

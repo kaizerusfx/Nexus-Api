@@ -50,9 +50,9 @@ export async function POST(req: NextRequest) {
     const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
     const confirmPassword = typeof body.confirmPassword === "string" ? body.confirmPassword : "";
-    if (!verifyPassword(currentPassword, user.passwordHash)) return NextResponse.json({ error: "当前密码错误" }, { status: 400 });
+    if (!verifyPassword(currentPassword, user.passwordHash)) return NextResponse.json({ error: "Current password is incorrect" }, { status: 400 });
     if (newPassword.length < 8) return NextResponse.json({ error: "新密码至少 8 个字符" }, { status: 400 });
-    if (newPassword !== confirmPassword) return NextResponse.json({ error: "两次输入的新密码不一致" }, { status: 400 });
+    if (newPassword !== confirmPassword) return NextResponse.json({ error: "New passwords do not match" }, { status: 400 });
     if (usePostgres()) {
       const { pgDb, pgSchema } = await import("@/lib/db/pg");
       await pgDb.update(pgSchema.users).set({ passwordHash: hashPassword(newPassword), updatedAt: Date.now() }).where(eq(pgSchema.users.id, user.id));

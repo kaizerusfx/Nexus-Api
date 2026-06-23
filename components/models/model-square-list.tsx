@@ -71,14 +71,14 @@ export function ModelSquareList({ models }: Props) {
   return (
     <>
       <div className="list-toolbar model-square-toolbar">
-        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索模型 / 上游模型" />
-        <Select value={priceFilter} onChange={setPriceFilter} options={[{ value: "all", label: "全部定价" }, { value: "priced", label: "已定价" }, { value: "unpriced", label: "未定价" }]} />
-        <Select value={upstreamFilter} onChange={setUpstreamFilter} options={[{ value: "all", label: "全部上游" }, { value: "direct", label: "直接上游" }, { value: "mapped", label: "映射上游" }]} />
+        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search model name / upstream" />
+        <Select value={priceFilter} onChange={setPriceFilter} options={[{ value: "all", label: "All Pricing" }, { value: "priced", label: "Priced" }, { value: "unpriced", label: "Unpriced" }]} />
+        <Select value={upstreamFilter} onChange={setUpstreamFilter} options={[{ value: "all", label: "All Upstream" }, { value: "direct", label: "Direct" }, { value: "mapped", label: "Mapped" }]} />
         <span className="spacer" />
         <span className="mono dim">{filteredModels.length} models</span>
       </div>
       <div className="model-square-grid">
-        {pageModels.length === 0 && <div className="empty">暂无匹配模型</div>}
+        {pageModels.length === 0 && <div className="empty">No matching models</div>}
         {pageModels.map(model => (
           <button className={`model-square-card ${model.provider}`} key={model.id} onClick={() => setSelected(model)} type="button">
             <div className="model-square-card-top">
@@ -87,7 +87,7 @@ export function ModelSquareList({ models }: Props) {
             </div>
             <div className="model-square-card-body">
               <h3>{model.displayName}</h3>
-              <div className="model-square-id mono" aria-label={`模型 ${model.model}`}>
+              <div className="model-square-id mono" aria-label={`Model ${model.model}`}>
                 {model.model.split("-").map((part, index) => (
                   <span key={`${model.id}-${index}`}>{part}</span>
                 ))}
@@ -98,8 +98,8 @@ export function ModelSquareList({ models }: Props) {
               <span>{model.upstreamModel !== model.model ? "mapped upstream" : "direct upstream"}</span>
             </div>
             <div className="model-square-price mono">
-              <div><span>输入</span><strong>{fmtPrice(model.inputPricePerMTok)}</strong></div>
-              <div><span>输出</span><strong>{fmtPrice(model.outputPricePerMTok)}</strong></div>
+              <div><span>Input</span><strong>{fmtPrice(model.inputPricePerMTok)}</strong></div>
+              <div><span>Output</span><strong>{fmtPrice(model.outputPricePerMTok)}</strong></div>
             </div>
             <div className="model-square-meta mono">
               <span>pricing</span>
@@ -118,21 +118,21 @@ export function ModelSquareList({ models }: Props) {
                 <span className={`type-pill ${selected.provider}`}>{selected.provider}</span>
                 <h2 id="model-detail-title">{selected.displayName}</h2>
               </div>
-              <button className="model-detail-close" onClick={() => setSelected(null)} type="button" aria-label="关闭模型详情">×</button>
+              <button className="model-detail-close" onClick={() => setSelected(null)} type="button" aria-label="Close model detail">×</button>
             </div>
 
             <div className="model-detail-copyline mono">
               <span>{selected.model}</span>
-              <button type="button" onClick={() => copy("模型 ID", selected.model)}>{copied === "模型 ID" ? "已复制" : "复制模型 ID"}</button>
+              <button type="button" onClick={() => copy("Model ID", selected.model)}>{copied === "Model ID" ? "Copied" : "Copy Model ID"}</button>
             </div>
 
             <div className="model-detail-facts mono">
               <div><span>Base URL</span><strong>{selected.provider === "openai" ? `${baseUrl}/v1` : baseUrl}</strong></div>
               <div><span>Endpoint</span><strong>{selected.provider === "openai" ? "/v1/chat/completions" : "/v1/messages"}</strong></div>
               <div><span>Upstream</span><strong>{selected.upstreamModel}</strong></div>
-              <div><span>输入单价</span><strong>{fmtPrice(selected.inputPricePerMTok)}</strong></div>
-              <div><span>输出单价</span><strong>{fmtPrice(selected.outputPricePerMTok)}</strong></div>
-              {hasPrice(selected) && <div><span>缓存</span><strong>读 {fmtPrice(selected.cacheReadPricePerMTok)} · 写 {fmtPrice(selected.cacheCreationPricePerMTok)}</strong></div>}
+              <div><span>Input Price</span><strong>{fmtPrice(selected.inputPricePerMTok)}</strong></div>
+              <div><span>Output Price</span><strong>{fmtPrice(selected.outputPricePerMTok)}</strong></div>
+              {hasPrice(selected) && <div><span>Cache</span><strong>Read {fmtPrice(selected.cacheReadPricePerMTok)} · Write {fmtPrice(selected.cacheCreationPricePerMTok)}</strong></div>}
             </div>
 
             {selected.channelPrices.length > 0 && (
@@ -140,7 +140,7 @@ export function ModelSquareList({ models }: Props) {
                 {selected.channelPrices.map(price => (
                   <div key={`${price.channelId || "default"}:${selected.model}`}>
                     <span>{price.channelName}</span>
-                    <strong>输入 {fmtPrice(price.inputPricePerMTok)} · 输出 {fmtPrice(price.outputPricePerMTok)}</strong>
+                    <strong>Input {fmtPrice(price.inputPricePerMTok)} · Output {fmtPrice(price.outputPricePerMTok)}</strong>
                   </div>
                 ))}
               </div>
@@ -150,9 +150,9 @@ export function ModelSquareList({ models }: Props) {
 
             <div className="model-detail-actions">
               <button className="btn ghost" type="button" onClick={() => copy("Base URL", selected.provider === "openai" ? `${baseUrl}/v1` : baseUrl)}>
-                {copied === "Base URL" ? "已复制 Base URL" : "复制 Base URL"}
+                {copied === "Base URL" ? "Copied Base URL" : "Copy Base URL"}
               </button>
-              <Link className="btn primary" href="/docs">查看完整文档</Link>
+              <Link className="btn primary" href="/docs">View Full Docs</Link>
             </div>
           </section>
         </div>
@@ -184,7 +184,7 @@ function ModelSnippet({ model, baseUrl, copied, onCopy }: { model: PublicModel; 
     <div className="model-detail-snippet">
       <div className="model-detail-snippet-head">
         <span className="mono">curl</span>
-        <button type="button" onClick={() => onCopy("调用示例", snippet)}>{copied === "调用示例" ? "已复制" : "复制调用示例"}</button>
+        <button type="button" onClick={() => onCopy("Code snippet", snippet)}>{copied === "Code snippet" ? "Copied" : "Copy Snippet"}</button>
       </div>
       <pre className="mono"><code>{snippet}</code></pre>
     </div>

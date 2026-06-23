@@ -14,12 +14,12 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="container data-container">
       <PageHead
-        title="排行榜"
+        title="Rankings"
         sub={
           <>
-            <span>最近 24 小时</span>
+            <span>Last 24 hours</span>
             <span className="sep">/</span>
-            <span>密钥、用户与模型消耗</span>
+            <span>Keys, Users & Model Usage</span>
           </>
         }
       />

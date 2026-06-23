@@ -10,7 +10,7 @@ import { usePostgres } from "@/lib/db/runtime";
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const email = typeof body.email === "string" ? body.email.trim() : "";
-  if (!email) return NextResponse.json({ error: "请输入邮箱" }, { status: 400 });
+  if (!email) return NextResponse.json({ error: "Please enter your email" }, { status: 400 });
   const user = usePostgres()
     ? await (async () => {
       const { pgDb, pgSchema } = await import("@/lib/db/pg");

@@ -35,7 +35,7 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
   }, [allowUserSelect]);
 
   async function submit() {
-    if (!name.trim()) { toast("请输入名称"); return; }
+    if (!name.trim()) { toast("Please enter a name"); return; }
     setBusy(true);
     try {
       const r = await fetch("/api/keys", {
@@ -49,8 +49,8 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
         }),
       });
       const data = await r.json();
-      if (!r.ok) { toast(data.error || "生成失败"); return; }
-      toast(`已生成 ${data.prefix}…`);
+      if (!r.ok) { toast(data.error || "Generation failed"); return; }
+      toast(`Generated ${data.prefix}…`);
       onCreated(data);
       setName("");
       setQuota("");
@@ -66,7 +66,7 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
     <>
       <div className="page-actions">
         <button className="btn primary" onClick={() => setOpen(o => !o)}>
-          + 新建密钥 <span className="mono kbd">N</span>
+          + New Key <span className="mono kbd">N</span>
         </button>
       </div>
 
@@ -74,20 +74,20 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
         <div className="modal-backdrop" onClick={() => setOpen(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>新建 API 密钥</h2>
-              <button className="modal-close" onClick={() => setOpen(false)} aria-label="关闭">×</button>
+              <h2>Create API Key</h2>
+              <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
               <div className="field">
                 <label>名称</label>
                 <input
                   type="text"
-                  placeholder="例如：移动端生产"
+                  placeholder="e.g. Mobile Production"
                   value={name}
                   onChange={e => setName(e.target.value)}
                   autoFocus
                 />
-                <div className="hint">仅团队成员可见。</div>
+                <div className="hint">Only visible to team members.</div>
               </div>
               {allowUserSelect && (
                 <div className="field-row">
@@ -97,7 +97,7 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
                       className="fill-select"
                       value={userId || "__none"}
                       onChange={v => setUserId(v === "__none" ? "" : v)}
-                      options={[{ value: "__none", label: "默认当前管理员" }, ...users.map(u => ({ value: u.id, label: `${u.displayName} (${u.username})` }))]}
+                      options={[{ value: "__none", label: "Default (current admin)" }, ...users.map(u => ({ value: u.id, label: `${u.displayName} (${u.username})` }))]}
                     />
                   </div>
                 </div>
@@ -108,7 +108,7 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
                   <input
                     type="text"
                     className="mono"
-                    placeholder="不限"
+                    placeholder="No limit"
                     value={quota}
                     onChange={e => setQuota(e.target.value.replace(/\D/g, ""))}
                   />
@@ -119,7 +119,7 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
                     value={channelScope}
                     onChange={setChannelScope}
                     options={[
-                      { value: "all",    label: "全部" },
+                      { value: "all",    label: "All" },
                       { value: "claude", label: "Claude" },
                       { value: "openai", label: "OpenAI" },
                     ]}
@@ -128,9 +128,9 @@ export function KeyForm({ onCreated, allowUserSelect = false }: { onCreated: (k:
               </div>
             </div>
             <div className="modal-foot">
-              <button className="btn ghost" onClick={() => setOpen(false)}>取消</button>
+              <button className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
               <button className="btn primary" onClick={submit} disabled={busy}>
-                {busy ? "生成中…" : "生成"}
+                {busy ? "Generating…" : "Generate"}
               </button>
             </div>
           </div>

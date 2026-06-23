@@ -41,16 +41,16 @@ export function AuditTable({ rows: initialRows }: { rows: Activity[] }) {
   return (
     <>
       <div className="list-toolbar">
-        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索事件 / 操作人" />
+        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search event / actor" />
         <span className="spacer" />
-        <span className="mono dim">{loading ? <span className="loading-spinner" aria-label="加载中" /> : `${total} activities`}</span>
+        <span className="mono dim">{loading ? <span className="loading-spinner" aria-label="Loading" /> : `${total} activities`}</span>
       </div>
       <div className="table-wrap">
       <table className="table">
-        <thead><tr>{sortHeader("ts", "时间")}{sortHeader("event", "事件")}{sortHeader("actor", "操作人")}</tr></thead>
+        <thead><tr>{sortHeader("ts", "Time")}{sortHeader("event", "Event")}{sortHeader("actor", "Actor")}</tr></thead>
         <tbody>
-          {loading && <tr><td colSpan={3} className="empty"><span className="loading-spinner" aria-label="加载中" /></td></tr>}
-          {!loading && rows.length === 0 && <tr><td colSpan={3} className="empty">暂无匹配审计日志</td></tr>}
+          {loading && <tr><td colSpan={3} className="empty"><span className="loading-spinner" aria-label="Loading" /></td></tr>}
+          {!loading && rows.length === 0 && <tr><td colSpan={3} className="empty">No matching audit logs</td></tr>}
           {sortedRows.map(row => <tr key={row.id}><td className="mono dim">{fmtRelativeTime(row.ts)}</td><td>{row.event}</td><td className="mono dim">{row.actor}</td></tr>)}
         </tbody>
       </table>

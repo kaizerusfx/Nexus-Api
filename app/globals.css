@@ -3086,3 +3086,393 @@ section,
   .log-row { grid-template-columns: 80px 70px 1fr 50px 60px; }
   .log-row .reqid, .log-row .channel, .log-row .ttft, .log-row .tokens { display: none; }
 }
+
+/* ============================================================
+   Modern UI enhancements — animations, interactions, polish
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Subtle page entry animation */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.app > main {
+  animation: fadeSlideIn 0.35s ease-out;
+}
+
+.landing-page {
+  animation: fadeSlideIn 0.4s ease-out;
+}
+
+/* Skeleton pulse for loading states */
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 0.7; }
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Modern focus ring */
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Button micro-interactions */
+.btn {
+  transition: all 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), oklch(1 0 0 / 0.08), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.btn:hover::after {
+  opacity: 1;
+}
+
+/* Card hover elevation */
+.stat, .perf-card, .settings-card, .landing-panel {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.stat:hover, .perf-card:hover, .settings-card:hover {
+  border-color: var(--line-2);
+}
+
+/* Modern scrollbar */
+::-webkit-scrollbar {
+  width: 6px; height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--line-2);
+}
+
+/* Glass-like modal backdrop */
+.modal-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Landing page refinements */
+.landing-hero {
+  gap: 48px;
+}
+.landing-hero-copy h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--text) 0%, var(--text-2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.landing-hero-copy p {
+  font-size: clamp(14px, 1.2vw, 16px);
+  max-width: 520px;
+}
+
+/* Modern badge/tag styling */
+.chip, .type-pill {
+  transition: all 0.12s ease;
+}
+
+/* Improved table row hover */
+.table tbody tr {
+  transition: background 0.1s ease;
+}
+.table tbody tr:hover {
+  background: var(--bg-1);
+}
+
+/* Improved toggle */
+.toggle-label {
+  transition: all 0.15s ease;
+}
+.toggle-label .dot {
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.toggle-label.on .dot {
+  transform: translateX(10px);
+}
+
+/* Nav link indicator */
+.nav a.active {
+  position: relative;
+}
+.nav a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 8px; right: 8px;
+  height: 1.5px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+/* Better announcement marquee */
+.announcement-marquee-track {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 20s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Smooth input focus */
+input, select, textarea, .combo input {
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+input:focus, select:focus, textarea:focus, .combo.open input {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px oklch(0.80 0.135 65 / 0.08);
+}
+
+/* Modal entrance animation */
+.modal {
+  animation: modalIn 0.2s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Stats strip modern look */
+.stat-strip {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.stat {
+  padding: 16px 18px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.stat:last-child { border-right: none; }
+.stat .value {
+  font-size: 22px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+/* Page title gradient accent */
+.page-title {
+  position: relative;
+}
+.page-title::before {
+  content: '';
+  position: absolute;
+  left: -12px; top: 4px; bottom: 4px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  border-radius: 1px;
+}
+
+/* Auth page background refinement */
+.auth-page {
+  background: radial-gradient(ellipse at 50% 0%, oklch(0.20 0.010 75 / 0.5), var(--bg));
+}
+
+/* Section head inline with divider */
+.section-head-inline {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+/* Graph tiles */
+.perf-grid {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.perf-card {
+  padding: 16px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* List toolbar grouping */
+.list-toolbar {
+  gap: 8px;
+}
+.list-toolbar .spacer {
+  flex: 1;
+}
+
+/* Improved table header */
+.table thead th {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--line);
+  color: var(--text-3);
+  font-weight: 560;
+}
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Smooth page transition for data container */
+.data-container {
+  padding-top: 20px;
+}
+
+/* Chart tooltip improvement */
+.traffic-pie-wrap {
+  gap: 24px;
+  align-items: center;
+}
+
+/* Landing page section spacing */
+.landing-band {
+  padding: 48px 0;
+}
+.landing-panels {
+  gap: 16px;
+}
+.landing-panel {
+  border-radius: 10px;
+  padding: 28px;
+}
+.landing-panel.tall {
+  grid-row: span 2;
+}
+.landing-panel:hover {
+  border-color: var(--line-2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 0.12);
+}
+
+/* Button group spacing */
+.page-actions {
+  gap: 8px;
+}
+
+/* Channel health card modern */
+.channel-health-card {
+  border-radius: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.channel-health-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px oklch(0 0 0 / 0.12);
+}
+
+/* Model square card modern */
+.model-square-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.model-square-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 0.15);
+  border-color: var(--line-2);
+}
+
+/* Gift card layout */
+.gift-card-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Pricing provider switch */
+.pricing-provider-switch {
+  margin-bottom: 16px;
+}
+
+/* Channel history list */
+.channel-history-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* Responsive improvements */
+@media (max-width: 640px) {
+  .landing-hero { flex-direction: column; gap: 32px; }
+  .landing-orbit { display: none; }
+  .landing-nav { padding: 0 16px; }
+  .topbar { padding: 0 12px; gap: 12px; }
+  .topbar-right .clock { display: none; }
+  .nav { gap: 2px; }
+  .nav a { padding: 4px 6px; font-size: 12px; }
+  .nav a .key { display: none; }
+  .container { padding: 0 12px; }
+}
+
+/* Dark gradient edge accent for landing CTA */
+.landing-cta {
+  position: relative;
+  overflow: hidden;
+}
+.landing-cta::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 30% 50%, oklch(0.80 0.135 65 / 0.03), transparent 60%);
+  pointer-events: none;
+}
+
+/* Subtle glow on active elements */
+.btn.primary {
+  box-shadow: 0 1px 0 oklch(0.90 0.01 80 / 0.1);
+}
+.btn.primary:hover {
+  box-shadow: 0 2px 0 oklch(0.90 0.01 80 / 0.12), 0 4px 16px oklch(0.80 0.135 65 / 0.15);
+}
+.btn.primary:active {
+  box-shadow: 0 1px 0 oklch(0.90 0.01 80 / 0.08);
+}
+
+/* Tighter empty states */
+.empty {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+/* Better table wrapping */
+.table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}

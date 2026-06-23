@@ -159,7 +159,7 @@ function withPrice(model: Omit<PublicModel, "inputPricePerMTok" | "outputPricePe
     .filter(price => price.model === model.model && (price.channelId || price.provider === model.provider))
     .map(price => ({
       channelId: price.channelId ?? "",
-      channelName: price.channelId ? channelNames.get(price.channelId) ?? price.channelId : "默认价",
+      channelName: price.channelId ? channelNames.get(price.channelId) ?? price.channelId : "Default",
       inputPricePerMTok: price.inputPricePerMTok,
       outputPricePerMTok: price.outputPricePerMTok,
       cacheReadPricePerMTok: price.cacheReadPricePerMTok,

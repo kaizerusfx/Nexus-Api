@@ -15,11 +15,11 @@ export function RedeemGiftCardModal() {
         <div className="modal-backdrop" onClick={() => setOpen(false)}>
           <div className="modal gift-card-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>核销礼品卡</h2>
-              <button className="modal-close" type="button" onClick={() => setOpen(false)} aria-label="关闭">×</button>
+              <h2>Redeem Gift Card</h2>
+              <button className="modal-close" type="button" onClick={() => setOpen(false)} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
-              <p className="dim">输入管理员发放的礼品卡卡号，核销成功后会增加到账户额度。</p>
+              <p className="dim">Enter the gift card code provided by your admin. Upon successful redemption, the amount will be added to your account balance.</p>
               <RedeemGiftCard embedded />
             </div>
           </div>

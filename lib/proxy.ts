@@ -18,27 +18,27 @@ import { appendModelVariant, modelLookupCandidates } from "./model-variants";
 import { convertRequestBody, convertResponseBody, createSseResponseConverter } from "./protocol-conversion";
 
 const MAX_LATENCY_MS = 60_000;
-const NO_LIVE_CHANNEL_ERROR = "没有存活的渠道";
-const USER_UPSTREAM_ERROR = "平台暂时无法处理请求，请稍后重试";
+const NO_LIVE_CHANNEL_ERROR = "No live channels available";
+const USER_UPSTREAM_ERROR = "Service temporarily unavailable, please try again later";
 
 export type ResolveKey =
   | { ok: true; key: typeof schema.keys.$inferSelect }
   | { ok: false; status: 401 | 402 | 403 | 429; error: string };
 
 export function resolveApiKey(rawAuth: string | null): ResolveKey {
-  if (!rawAuth) return { ok: false, status: 401, error: "缺少 API 密钥（Authorization / x-api-key）" };
+  if (!rawAuth) return { ok: false, status: 401, error: "Missing API key (Authorization / x-api-key)" };
   const m = rawAuth.match(/^Bearer\s+(.+)$/i);
   return resolveToken((m ? m[1] : rawAuth).trim());
 }
 
 export async function resolveApiKeyAsync(rawAuth: string | null): Promise<ResolveKey> {
-  if (!rawAuth) return { ok: false, status: 401, error: "缺少 API 密钥（Authorization / x-api-key）" };
+  if (!rawAuth) return { ok: false, status: 401, error: "Missing API key (Authorization / x-api-key)" };
   const m = rawAuth.match(/^Bearer\s+(.+)$/i);
   return resolveTokenAsync((m ? m[1] : rawAuth).trim());
 }
 
 export function resolveToken(token: string | null | undefined): ResolveKey {
-  if (!token) return { ok: false, status: 401, error: "API 密钥为空" };
+  if (!token) return { ok: false, status: 401, error: "API key is empty" };
 
   // 优先按 prefix 查（避免展示完整 fullKey 时的匹配问题）
   const prefixMatch = token.match(/^(sk-relay-[a-zA-Z0-9]+)/);
@@ -49,12 +49,12 @@ export function resolveToken(token: string | null | undefined): ResolveKey {
   // 兜底：按 fullKey
   const key = db.select().from(schema.keys).where(eq(schema.keys.fullKey, token)).get();
   if (key) return checkKey(key, token);
-  return { ok: false, status: 401, error: "API 密钥无效" };
+  return { ok: false, status: 401, error: "Invalid API key" };
 }
 
 async function resolveTokenAsync(token: string | null | undefined): Promise<ResolveKey> {
   if (!usePostgres()) return resolveToken(token);
-  if (!token) return { ok: false, status: 401, error: "API 密钥为空" };
+  if (!token) return { ok: false, status: 401, error: "API key is empty" };
   const { pgDb, pgSchema } = await import("./db/pg");
   const prefixMatch = token.match(/^(sk-relay-[a-zA-Z0-9]+)/);
   if (prefixMatch) {
@@ -63,13 +63,13 @@ async function resolveTokenAsync(token: string | null | undefined): Promise<Reso
   }
   const key = (await pgDb.select().from(pgSchema.keys).where(eq(pgSchema.keys.fullKey, token)).limit(1))[0];
   if (key) return checkKey(key as typeof schema.keys.$inferSelect, token);
-  return { ok: false, status: 401, error: "API 密钥无效" };
+  return { ok: false, status: 401, error: "Invalid API key" };
 }
 
 function checkKey(key: typeof schema.keys.$inferSelect, token: string): ResolveKey {
-  if (key.status === "disabled") return { ok: false, status: 403, error: "密钥已停用" };
+  if (key.status === "disabled") return { ok: false, status: 403, error: "Key has been disabled" };
   if (key.quota > 0 && key.used >= key.quota) {
-    return { ok: false, status: 429, error: "已超出当日配额" };
+    return { ok: false, status: 429, error: "Daily quota exceeded" };
   }
   return { ok: true, key };
 }
@@ -77,9 +77,9 @@ function checkKey(key: typeof schema.keys.$inferSelect, token: string): ResolveK
 async function checkKeyRateLimit(key: typeof schema.keys.$inferSelect): Promise<Extract<ResolveKey, { ok: false }> | null> {
   if (key.rateLimitRpm <= 0 && key.rateLimitTpm <= 0) return null;
   const rpmOk = await consumeRpm("key", key.id, key.rateLimitRpm);
-  if (rpmOk === false) return { ok: false, status: 429, error: "已超出每分钟请求限制" };
+  if (rpmOk === false) return { ok: false, status: 429, error: "Rate limit exceeded (RPM)" };
   const tpmOk = await checkTpm("key", key.id, key.rateLimitTpm);
-  if (tpmOk === false) return { ok: false, status: 429, error: "已超出每分钟 Token 限制" };
+  if (tpmOk === false) return { ok: false, status: 429, error: "Rate limit exceeded (TPM)" };
   if (rpmOk !== null || tpmOk !== null) return null;
   const since = Date.now() - 60_000;
   const rows = usePostgres()
@@ -92,9 +92,9 @@ async function checkKeyRateLimit(key: typeof schema.keys.$inferSelect): Promise<
       .from(schema.requestLogs)
       .where(and(eq(schema.requestLogs.keyId, key.id), gte(schema.requestLogs.ts, since)))
       .all();
-  if (key.rateLimitRpm > 0 && rows.length >= key.rateLimitRpm) return { ok: false, status: 429, error: "已超出每分钟请求限制" };
+  if (key.rateLimitRpm > 0 && rows.length >= key.rateLimitRpm) return { ok: false, status: 429, error: "Rate limit exceeded (RPM)" };
   const tokens = rows.reduce((sum, row) => sum + row.tokensIn + row.tokensOut, 0);
-  if (key.rateLimitTpm > 0 && tokens >= key.rateLimitTpm) return { ok: false, status: 429, error: "已超出每分钟 Token 限制" };
+  if (key.rateLimitTpm > 0 && tokens >= key.rateLimitTpm) return { ok: false, status: 429, error: "Rate limit exceeded (TPM)" };
   return null;
 }
 
@@ -110,9 +110,9 @@ async function checkUserQuota(key: typeof schema.keys.$inferSelect): Promise<Ext
   if (!quota || quota.quotaUsd <= 0 || quota.usedUsd >= quota.quotaUsd) return { ok: false, status: 402, error: "用户额度已用完，请续费" };
   if (limits.rateLimitRpm > 0 || limits.rateLimitTpm > 0) {
     const rpmOk = await consumeRpm("user", key.userId, limits.rateLimitRpm);
-    if (rpmOk === false) return { ok: false, status: 429, error: "用户已超出每分钟请求限制" };
+    if (rpmOk === false) return { ok: false, status: 429, error: "User rate limit exceeded (RPM)" };
     const tpmOk = await checkTpm("user", key.userId, limits.rateLimitTpm);
-    if (tpmOk === false) return { ok: false, status: 429, error: "用户已超出每分钟 Token 限制" };
+    if (tpmOk === false) return { ok: false, status: 429, error: "User rate limit exceeded (TPM)" };
     if (rpmOk !== null || tpmOk !== null) return null;
     const recent = usePostgres()
       ? await (async () => {
@@ -127,9 +127,9 @@ async function checkUserQuota(key: typeof schema.keys.$inferSelect): Promise<Ext
         const keyIds = db.select({ id: schema.keys.id }).from(schema.keys).where(eq(schema.keys.userId, key.userId)).all().map(row => row.id);
         return db.select({ keyId: schema.requestLogs.keyId, tokensIn: schema.requestLogs.tokensIn, tokensOut: schema.requestLogs.tokensOut }).from(schema.requestLogs).where(gte(schema.requestLogs.ts, Date.now() - 60_000)).all().filter(row => keyIds.includes(row.keyId));
       })();
-    if (limits.rateLimitRpm > 0 && recent.length >= limits.rateLimitRpm) return { ok: false, status: 429, error: "用户已超出每分钟请求限制" };
+    if (limits.rateLimitRpm > 0 && recent.length >= limits.rateLimitRpm) return { ok: false, status: 429, error: "User rate limit exceeded (RPM)" };
     const tokens = recent.reduce((sum, row) => sum + row.tokensIn + row.tokensOut, 0);
-    if (limits.rateLimitTpm > 0 && tokens >= limits.rateLimitTpm) return { ok: false, status: 429, error: "用户已超出每分钟 Token 限制" };
+    if (limits.rateLimitTpm > 0 && tokens >= limits.rateLimitTpm) return { ok: false, status: 429, error: "User rate limit exceeded (TPM)" };
   }
   return null;
 }
@@ -364,10 +364,10 @@ async function recordFailure(input: {
     requestId: input.requestId,
     ts: input.ts,
     keyId: input.key?.id ?? "",
-    keyName: input.key?.name ?? "未认证",
+    keyName: input.key?.name ?? "Unauthenticated",
     keyPrefix: input.key?.prefix ?? "—",
     channelId: input.channel?.id ?? "",
-    channelName: input.channel?.name ?? "未选择",
+    channelName: input.channel?.name ?? "Not selected",
     channelType: input.channel?.type ?? input.type,
     model: input.model || "—",
     inboundModel: input.inboundModel || input.model || "—",
@@ -434,14 +434,14 @@ async function modelConfigCandidateAsync(provider: Provider, models: string[]) {
 }
 
 function upstreamModelError(model: string) {
-  return `不支持模型 ${model}`;
+  return `Unsupported model ${model}`;
 }
 
 function unsupportedModelMessage(status: number, error: string, model: string) {
   if (status !== 400 && status !== 404) return error;
   const lower = error.toLowerCase();
   if (lower.includes("tools") || lower.includes("tool")) return error;
-  const isModelError = lower.includes("model") || error.includes("模型");
+  const isModelError = lower.includes("model") || error.includes("model");
   const isUnsupported = /not found|not supported|unsupported|does not exist|invalid|不存在|不支持|无效/i.test(error);
   return isModelError && isUnsupported ? upstreamModelError(model) : error;
 }
@@ -472,7 +472,7 @@ export async function proxyOnce(req: ProxyRequest): Promise<ProxyResult> {
     ?? crypto.randomUUID();
 
   if (settings.maintenanceMode) {
-    const message = settings.maintenanceMessage.trim() || "系统维护中，请稍后再试。";
+    const message = settings.maintenanceMessage.trim() || "System under maintenance. Please try again later.";
     await recordFailure({ requestId, ts: t0, type: req.type, status: 503, error: message, body: req.body, requestHeaders: req.incomingHeaders, model: extractModel(req.body) ?? undefined });
     return { kind: "upstream_error", requestId, status: 503, error: message, attempts: [] };
   }
@@ -502,25 +502,25 @@ export async function proxyOnce(req: ProxyRequest): Promise<ProxyResult> {
   let parsed: Record<string, unknown>;
   try { parsed = JSON.parse(req.body); }
   catch {
-    await recordFailure({ requestId, ts: t0, type: req.type, status: 400, error: "body 不是合法 JSON", body: req.body, requestHeaders: req.incomingHeaders, key });
+    await recordFailure({ requestId, ts: t0, type: req.type, status: 400, error: "Body is not valid JSON", body: req.body, requestHeaders: req.incomingHeaders, key });
     releaseAllKeySlots();
-    return { kind: "client_error", requestId, status: 400, error: "body 不是合法 JSON" };
+    return { kind: "client_error", requestId, status: 400, error: "Body is not valid JSON" };
   }
 
   const model = typeof parsed.model === "string" ? parsed.model : "";
   if (!model) {
-    await recordFailure({ requestId, ts: t0, type: req.type, status: 400, error: "缺少 model 字段", body: req.body, requestHeaders: req.incomingHeaders, key });
+    await recordFailure({ requestId, ts: t0, type: req.type, status: 400, error: "Missing model field", body: req.body, requestHeaders: req.incomingHeaders, key });
     releaseAllKeySlots();
-    return { kind: "client_error", requestId, status: 400, error: "缺少 model 字段" };
+    return { kind: "client_error", requestId, status: 400, error: "Missing model field" };
   }
   const modelCandidates = modelLookupCandidates(model);
   const { mappings, matchedModel: mappingMatchedModel } = await modelMappingCandidateAsync(req.type, modelCandidates);
   const primaryMapping = mappings[0] ?? null;
   const { catalog } = await modelConfigCandidateAsync(req.type, modelCandidates);
   if (catalog && !catalog.enabled) {
-    await recordFailure({ requestId, ts: t0, type: req.type, status: 403, error: "模型已停用", body: req.body, requestHeaders: req.incomingHeaders, model, inboundModel: model, upstreamModel: primaryMapping?.upstreamModel || model, mappingId: primaryMapping?.id, mappedChannelIds: primaryMapping?.channelIds ?? [], key });
+    await recordFailure({ requestId, ts: t0, type: req.type, status: 403, error: "Model disabled", body: req.body, requestHeaders: req.incomingHeaders, model, inboundModel: model, upstreamModel: primaryMapping?.upstreamModel || model, mappingId: primaryMapping?.id, mappedChannelIds: primaryMapping?.channelIds ?? [], key });
     releaseAllKeySlots();
-    return { kind: "client_error", requestId, status: 403, error: "模型已停用" };
+    return { kind: "client_error", requestId, status: 403, error: "Model disabled" };
   }
 
   const routes: RouteCandidate[] = [];
@@ -885,7 +885,7 @@ async function pipeStreamResponse(
         const msg = e instanceof Error ? e.message : String(e);
         const latency = Date.now() - ctx.t0;
         if (cancelled || isAbortLike(msg)) {
-          await record(499, latency, cancelled ? "客户端取消/连接中断" : `客户端取消/连接中断：${msg}`);
+          await record(499, latency, cancelled ? "Client cancelled / connection interrupted" : `客户端取消/连接中断：${msg}`);
           return;
         }
         if (isUpstreamDisconnect(msg)) {
@@ -902,7 +902,7 @@ async function pipeStreamResponse(
     cancel() {
       cancelled = true;
       try { reader.cancel(); } catch { /* */ }
-      void record(499, Date.now() - ctx.t0, "客户端取消/连接中断");
+      void record(499, Date.now() - ctx.t0, "Client cancelled / connection interrupted");
     },
   });
 

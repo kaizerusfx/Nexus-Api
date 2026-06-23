@@ -102,17 +102,17 @@ export async function POST(req: NextRequest) {
       const { pgDb, pgSchema } = await import("@/lib/db/pg");
       await pgDb.insert(pgSchema.users).values(row);
       await insertDefaultUserQuotaAsync(row.id, now);
-      await pgDb.insert(pgSchema.activities).values({ ts: now, event: `创建用户 ${username}`, actor: actor.username });
+      await pgDb.insert(pgSchema.activities).values({ ts: now, event: `Created user ${username}`, actor: actor.username });
       return NextResponse.json(row, { status: 201 });
     }
     db.insert(schema.users).values(row).run();
     insertDefaultUserQuota(row.id, now);
-    db.insert(schema.activities).values({ ts: now, event: `创建用户 ${username}`, actor: actor.username }).run();
+    db.insert(schema.activities).values({ ts: now, event: `Created user ${username}`, actor: actor.username }).run();
     return NextResponse.json(row, { status: 201 });
   } catch (e: unknown) {
     if (e instanceof AuthError) return NextResponse.json({ error: e.message }, { status: e.status });
     const msg = e instanceof Error ? e.message : String(e);
-    if (msg.includes("UNIQUE")) return NextResponse.json({ error: "用户名已存在" }, { status: 409 });
+    if (msg.includes("UNIQUE")) return NextResponse.json({ error: "Username already exists" }, { status: 409 });
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

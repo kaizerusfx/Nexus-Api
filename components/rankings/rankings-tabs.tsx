@@ -64,9 +64,9 @@ export function RankingsTabs({ tab, topKeys, topUsers, modelStats }: { tab: Rank
   return (
     <section className="section">
       <div className="rank-tabs">
-        <button type="button" className={tab === "keys" ? "active" : ""} onClick={() => setTab("keys")}>密钥</button>
-        <button type="button" className={tab === "users" ? "active" : ""} onClick={() => setTab("users")}>用户</button>
-        <button type="button" className={tab === "models" ? "active" : ""} onClick={() => setTab("models")}>模型</button>
+        <button type="button" className={tab === "keys" ? "active" : ""} onClick={() => setTab("keys")}>Keys</button>
+        <button type="button" className={tab === "users" ? "active" : ""} onClick={() => setTab("users")}>Users</button>
+        <button type="button" className={tab === "models" ? "active" : ""} onClick={() => setTab("models")}>Models</button>
       </div>
 
       {tab === "keys" ? <KeyTable rows={topKeys} /> : tab === "users" ? <UserTable rows={topUsers} /> : <ModelTable rows={modelStats} />}
@@ -107,13 +107,13 @@ function KeyTable({ rows }: { rows: TopKey[] }) {
   const pageRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize);
   return (
     <>
-      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索密钥 / 前缀" /><span className="spacer" /><span className="mono dim">{filtered.length} keys</span></div>
-      <TopRankingBarChart rows={chartRows} emptyText="当前时间范围暂无密钥消耗数据" />
+      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search key name / prefix" /><span className="spacer" /><span className="mono dim">{filtered.length} keys</span></div>
+      <TopRankingBarChart rows={chartRows} emptyText="No key consumption data for this period" />
       <div className="table-wrap">
       <table className="table key-stats-table">
-        <thead><tr>{sortHeader("name", "密钥")}{sortHeader("prefix", "前缀")}{sortHeader("requests", "请求数", "right")}{sortHeader("totalTokens", "Token 总数", "right")}{sortHeader("tokensIn", "输入", "right")}{sortHeader("tokensOut", "输出", "right")}{sortHeader("cacheReadTokens", "命中", "right")}{sortHeader("cacheCreationTokens", "创建", "right")}{sortHeader("cost", "费用", "right")}{sortHeader("last", "最后使用")}</tr></thead>
+        <thead><tr>{sortHeader("name", "Key")}{sortHeader("prefix", "Prefix")}{sortHeader("requests", "Requests", "right")}{sortHeader("totalTokens", "Total Tokens", "right")}{sortHeader("tokensIn", "Input", "right")}{sortHeader("tokensOut", "Output", "right")}{sortHeader("cacheReadTokens", "Cache Hit", "right")}{sortHeader("cacheCreationTokens", "Cache Create", "right")}{sortHeader("cost", "Cost", "right")}{sortHeader("last", "Last Used")}</tr></thead>
         <tbody>
-          {pageRows.length === 0 && <tr><td colSpan={10} className="empty">无匹配密钥</td></tr>}
+          {pageRows.length === 0 && <tr><td colSpan={10} className="empty">No matching keys</td></tr>}
           {pageRows.map(k => <tr key={k.id}><td>{k.name}</td><td className="mono dim">{k.prefix}</td><td className="right mono">{k.requests.toLocaleString()}</td><td className="right mono">{fmtTokenValue(k.totalTokens / 1_000_000)}</td><td className="right mono">{fmtTokenValue(k.tokensIn / 1_000_000)}</td><td className="right mono">{fmtTokenValue(k.tokensOut / 1_000_000)}</td><td className="right mono">{fmtTokenValue(k.cacheReadTokens / 1_000_000)}</td><td className="right mono">{fmtTokenValue(k.cacheCreationTokens / 1_000_000)}</td><td className="right mono">${k.cost.toFixed(2)}</td><td className="mono dim">{fmtRelativeTime(k.last)}</td></tr>)}
         </tbody>
       </table>
@@ -157,12 +157,12 @@ function UserTable({ rows }: { rows: TopUser[] }) {
   return (
     <>
       <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索用户 / 用户名" /><span className="spacer" /><span className="mono dim">{filtered.length} users</span></div>
-      <TopRankingBarChart rows={chartRows} emptyText="当前时间范围暂无用户消耗数据" />
+      <TopRankingBarChart rows={chartRows} emptyText="No user consumption data for this period" />
       <div className="table-wrap">
       <table className="table key-stats-table">
-        <thead><tr>{sortHeader("name", "用户")}{sortHeader("username", "用户名")}{sortHeader("requests", "请求数", "right")}{sortHeader("totalTokens", "Token 总数", "right")}{sortHeader("tokensIn", "输入", "right")}{sortHeader("tokensOut", "输出", "right")}{sortHeader("cacheReadTokens", "命中", "right")}{sortHeader("cacheCreationTokens", "创建", "right")}{sortHeader("cost", "费用", "right")}{sortHeader("last", "最后使用")}</tr></thead>
+        <thead><tr>{sortHeader("name", "User")}{sortHeader("username", "Username")}{sortHeader("requests", "Requests", "right")}{sortHeader("totalTokens", "Total Tokens", "right")}{sortHeader("tokensIn", "Input", "right")}{sortHeader("tokensOut", "Output", "right")}{sortHeader("cacheReadTokens", "Cache Hit", "right")}{sortHeader("cacheCreationTokens", "Cache Create", "right")}{sortHeader("cost", "Cost", "right")}{sortHeader("last", "Last Used")}</tr></thead>
         <tbody>
-          {pageRows.length === 0 && <tr><td colSpan={10} className="empty">无匹配用户</td></tr>}
+          {pageRows.length === 0 && <tr><td colSpan={10} className="empty">No matching users</td></tr>}
           {pageRows.map(u => <tr key={u.id}><td>{u.name}</td><td className="mono dim">{u.username}</td><td className="right mono">{u.requests.toLocaleString()}</td><td className="right mono">{fmtTokenValue(u.totalTokens / 1_000_000)}</td><td className="right mono">{fmtTokenValue(u.tokensIn / 1_000_000)}</td><td className="right mono">{fmtTokenValue(u.tokensOut / 1_000_000)}</td><td className="right mono">{fmtTokenValue(u.cacheReadTokens / 1_000_000)}</td><td className="right mono">{fmtTokenValue(u.cacheCreationTokens / 1_000_000)}</td><td className="right mono">${u.cost.toFixed(2)}</td><td className="mono dim">{fmtRelativeTime(u.last)}</td></tr>)}
         </tbody>
       </table>
@@ -205,13 +205,13 @@ function ModelTable({ rows }: { rows: ModelStat[] }) {
   const pageRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize);
   return (
     <>
-      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索模型" /><Select value={providerFilter} onChange={setProviderFilter} options={[{ value: "all", label: "全部服务商" }, { value: "claude", label: "Claude" }, { value: "openai", label: "OpenAI" }]} /><span className="spacer" /><span className="mono dim">{filtered.length} models</span></div>
-      <TopRankingBarChart rows={chartRows} emptyText="当前时间范围暂无模型消耗数据" />
+      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search models" /><Select value={providerFilter} onChange={setProviderFilter} options={[{ value: "all", label: "All Providers" }, { value: "claude", label: "Claude" }, { value: "openai", label: "OpenAI" }]} /><span className="spacer" /><span className="mono dim">{filtered.length} models</span></div>
+      <TopRankingBarChart rows={chartRows} emptyText="No model consumption data for this period" />
       <div className="table-wrap">
       <table className="table model-stats-table">
-        <thead><tr>{sortHeader("model", "模型")}{sortHeader("provider", "供应商")}{sortHeader("requests", "请求总数", "right")}{sortHeader("totalTokens", "Token 总数", "right")}{sortHeader("tokensIn", "输入", "right")}{sortHeader("tokensOut", "输出", "right")}{sortHeader("cacheReadTokens", "命中", "right")}{sortHeader("cacheCreationTokens", "创建", "right")}{sortHeader("cost", "费用", "right")}</tr></thead>
+        <thead><tr>{sortHeader("model", "Model")}{sortHeader("provider", "Provider")}{sortHeader("requests", "Total Requests", "right")}{sortHeader("totalTokens", "Total Tokens", "right")}{sortHeader("tokensIn", "Input", "right")}{sortHeader("tokensOut", "Output", "right")}{sortHeader("cacheReadTokens", "Cache Hit", "right")}{sortHeader("cacheCreationTokens", "Cache Create", "right")}{sortHeader("cost", "Cost", "right")}</tr></thead>
         <tbody>
-          {pageRows.length === 0 && <tr><td colSpan={9} className="empty">暂无匹配模型消耗数据</td></tr>}
+          {pageRows.length === 0 && <tr><td colSpan={9} className="empty">No matching model data</td></tr>}
           {pageRows.map(m => <tr key={`${m.provider}:${m.model}`}><td className="mono">{m.model}</td><td><span className={`type-pill ${m.provider}`}>{m.provider}</span></td><td className="right mono">{m.requests.toLocaleString()}</td><td className="right mono">{fmtTokenValue(m.totalTokens / 1_000_000)}</td><td className="right mono">{fmtTokenValue(m.tokensIn / 1_000_000)}</td><td className="right mono">{fmtTokenValue(m.tokensOut / 1_000_000)}</td><td className="right mono">{fmtTokenValue(m.cacheReadTokens / 1_000_000)}</td><td className="right mono">{fmtTokenValue(m.cacheCreationTokens / 1_000_000)}</td><td className="right mono">${m.cost.toFixed(2)}</td></tr>)}
         </tbody>
       </table>

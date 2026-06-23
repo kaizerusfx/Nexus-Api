@@ -34,21 +34,21 @@ export default async function UserDetailPage({ params, searchParams }: { params:
     <section>
       <div className="section-title">
         <h1>{user.displayName}</h1>
-        <p className="mono">{user.username} · {user.email || "无邮箱"}</p>
+        <p className="mono">{user.username} · {user.email || "No email"}</p>
       </div>
-      <div className="page-actions"><Link className="btn" href="/users">返回用户列表</Link></div>
+      <div className="page-actions"><Link className="btn" href="/users">Back to Users</Link></div>
       <RangeForm action={`/users/${id}`} from={toShanghaiDateTimeLocal(since)} to={toShanghaiDateTimeLocal(until)} />
 
       <div className="stat-strip">
-        <Stat label="请求量" value={stats.requests.toLocaleString()} />
-        <Stat label="成功率" value={`${stats.successRate.toFixed(1)}%`} />
-        <Stat label="消费" value={`$${stats.cost.toFixed(4)}`} />
-        <Stat label="额度" value={`$${(quota?.quotaUsd ?? 0).toFixed(2)}`} extra={`已用 $${(quota?.usedUsd ?? 0).toFixed(4)}`} />
+        <Stat label="Requests" value={stats.requests.toLocaleString()} />
+        <Stat label="Success Rate" value={`${stats.successRate.toFixed(1)}%`} />
+        <Stat label="Cost" value={`$${stats.cost.toFixed(4)}`} />
+        <Stat label="Quota" value={`$${(quota?.quotaUsd ?? 0).toFixed(2)}`} extra={`Used $${(quota?.usedUsd ?? 0).toFixed(4)}`} />
         <Stat label="Token" value={(stats.tokensIn + stats.tokensOut + stats.cacheReadTokens + stats.cacheCreationTokens).toLocaleString()} />
       </div>
 
       <section className="section">
-        <h2>Token 消耗趋势</h2>
+        <h2>Token Consumption Trend</h2>
         <UserTokenChart data={stats.tokenSeries} />
       </section>
 

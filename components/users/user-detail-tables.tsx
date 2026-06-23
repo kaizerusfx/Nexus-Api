@@ -37,9 +37,9 @@ function UserKeysTable({ rows }: { rows: DetailKey[] }) {
   const pageRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize);
   return (
     <section className="section">
-      <h2>绑定 API Key</h2>
-      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索 Key 名称 / 前缀" /><Select value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "全部状态" }, { value: "active", label: "活跃" }, { value: "disabled", label: "已停用" }]} /><span className="spacer" /><span className="mono dim">{filtered.length} keys</span></div>
-      <div className="table-wrap"><table className="table"><thead><tr>{sortHeader("name", "名称")}{sortHeader("prefix", "前缀")}{sortHeader("status", "状态")}{sortHeader("requests", "区间请求")}{sortHeader("tokens", "区间 Token")}{sortHeader("cost", "区间消费")}</tr></thead><tbody>{pageRows.length === 0 && <tr><td colSpan={6} className="empty">暂无匹配 Key</td></tr>}{pageRows.map(k => <tr key={k.id}><td>{k.name}</td><td className="mono">{k.prefix}</td><td>{k.status}</td><td className="mono">{k.periodStats.requests}</td><td className="mono">{k.periodStats.tokens.toLocaleString()}</td><td className="mono">${k.periodStats.cost.toFixed(4)}</td></tr>)}</tbody></table></div>
+      <h2>Bound API Keys</h2>
+      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search key name / prefix" /><Select value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All Status" }, { value: "active", label: "Active" }, { value: "disabled", label: "Disabled" }]} /><span className="spacer" /><span className="mono dim">{filtered.length} keys</span></div>
+      <div className="table-wrap"><table className="table"><thead><tr>{sortHeader("name", "Name")}{sortHeader("prefix", "Prefix")}{sortHeader("status", "Status")}{sortHeader("requests", "Period Requests")}{sortHeader("tokens", "Period Tokens")}{sortHeader("cost", "Period Cost")}</tr></thead><tbody>{pageRows.length === 0 && <tr><td colSpan={6} className="empty">No matching keys</td></tr>}{pageRows.map(k => <tr key={k.id}><td>{k.name}</td><td className="mono">{k.prefix}</td><td>{k.status}</td><td className="mono">{k.periodStats.requests}</td><td className="mono">{k.periodStats.tokens.toLocaleString()}</td><td className="mono">${k.periodStats.cost.toFixed(4)}</td></tr>)}</tbody></table></div>
       <ListPagination page={safePage} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
     </section>
   );
@@ -55,9 +55,9 @@ function UserModelsTable({ rows }: { rows: ModelStat[] }) {
   const pageRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize);
   return (
     <section className="section">
-      <h2>模型统计</h2>
-      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索模型" /><span className="spacer" /><span className="mono dim">{filtered.length} models</span></div>
-      <div className="table-wrap"><table className="table"><thead><tr>{sortHeader("model", "模型")}{sortHeader("requests", "请求")}{sortHeader("tokens", "Token")}{sortHeader("cost", "消费")}</tr></thead><tbody>{pageRows.length === 0 && <tr><td colSpan={4} className="empty">暂无匹配模型数据</td></tr>}{pageRows.map(m => <tr key={m.model}><td className="mono">{m.model}</td><td className="mono">{m.requests}</td><td className="mono">{m.tokens.toLocaleString()}</td><td className="mono">${m.cost.toFixed(4)}</td></tr>)}</tbody></table></div>
+      <h2>Model Statistics</h2>
+      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search model" /><span className="spacer" /><span className="mono dim">{filtered.length} models</span></div>
+      <div className="table-wrap"><table className="table"><thead><tr>{sortHeader("model", "Model")}{sortHeader("requests", "Requests")}{sortHeader("tokens", "Tokens")}{sortHeader("cost", "Cost")}</tr></thead><tbody>{pageRows.length === 0 && <tr><td colSpan={4} className="empty">No matching model data</td></tr>}{pageRows.map(m => <tr key={m.model}><td className="mono">{m.model}</td><td className="mono">{m.requests}</td><td className="mono">{m.tokens.toLocaleString()}</td><td className="mono">${m.cost.toFixed(4)}</td></tr>)}</tbody></table></div>
       <ListPagination page={safePage} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
     </section>
   );
@@ -78,9 +78,9 @@ function UserRecentLogsTable({ rows }: { rows: RecentLog[] }) {
   const pageRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize);
   return (
     <section className="section">
-      <h2>最近请求</h2>
-      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索模型" /><Select value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "全部状态" }, { value: "2xx", label: "2xx" }, { value: "4xx", label: "4xx" }, { value: "5xx", label: "5xx/网络错误" }]} /><span className="spacer" /><span className="mono dim">{filtered.length} requests</span></div>
-      <div className="table-wrap"><table className="table"><thead><tr>{sortHeader("ts", "时间")}{sortHeader("model", "模型")}{sortHeader("status", "状态")}{sortHeader("tokens", "Token")}</tr></thead><tbody>{pageRows.length === 0 && <tr><td colSpan={4} className="empty">暂无匹配请求</td></tr>}{pageRows.map(log => <tr key={log.id}><td className="mono dim">{formatShanghaiDateTime(log.ts)}</td><td className="mono">{log.model}</td><td>{statusLabel(log.status)}</td><td className="mono">{(log.tokensIn + log.tokensOut + log.cacheReadTokens + log.cacheCreationTokens).toLocaleString()}</td></tr>)}</tbody></table></div>
+      <h2>Recent Requests</h2>
+      <div className="list-toolbar"><Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search model" /><Select value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All Status" }, { value: "2xx", label: "2xx" }, { value: "4xx", label: "4xx" }, { value: "5xx", label: "5xx/Network Error" }]} /><span className="spacer" /><span className="mono dim">{filtered.length} requests</span></div>
+      <div className="table-wrap"><table className="table"><thead><tr>{sortHeader("ts", "Time")}{sortHeader("model", "Model")}{sortHeader("status", "Status")}{sortHeader("tokens", "Tokens")}</tr></thead><tbody>{pageRows.length === 0 && <tr><td colSpan={4} className="empty">No matching requests</td></tr>}{pageRows.map(log => <tr key={log.id}><td className="mono dim">{formatShanghaiDateTime(log.ts)}</td><td className="mono">{log.model}</td><td>{statusLabel(log.status)}</td><td className="mono">{(log.tokensIn + log.tokensOut + log.cacheReadTokens + log.cacheCreationTokens).toLocaleString()}</td></tr>)}</tbody></table></div>
       <ListPagination page={safePage} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
     </section>
   );

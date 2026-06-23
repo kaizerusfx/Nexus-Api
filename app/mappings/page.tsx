@@ -9,12 +9,12 @@ export default async function MappingsPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="模型映射"
+        title="Model Mappings"
         sub={
           <>
-            <span>入站模型</span>
+            <span>Inbound Model</span>
             <span className="sep">/</span>
-            <span>上游模型</span>
+            <span>Upstream Model</span>
           </>
         }
       />

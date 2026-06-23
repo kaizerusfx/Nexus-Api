@@ -30,7 +30,7 @@ function VerifyEmailForm() {
     try {
       const res = await fetch("/api/auth/verify-email", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, code }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(data.error || "验证失败"); return; }
+      if (!res.ok) { setError(data.error || "Verification failed"); return; }
       router.push("/dashboard");
       router.refresh();
     } finally { setBusy(false); }
@@ -40,7 +40,7 @@ function VerifyEmailForm() {
     if (!email) { setError("请输入邮箱"); return; }
     const res = await fetch("/api/auth/resend-verification", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { setError(data.error || "发送失败"); return; }
+    if (!res.ok) { setError(data.error || "Failed to send"); return; }
     setError("");
   }
 
@@ -48,13 +48,13 @@ function VerifyEmailForm() {
     <section className="auth-page">
       <form className="auth-card" onSubmit={verify}>
         <div className="auth-kicker mono">{siteName} / verify email</div>
-        <h1>验证邮箱</h1>
-        <p>输入注册邮箱和验证码完成验证。邮件中的验证链接也可以直接激活账号。</p>
-        <div className="field"><label>邮箱</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
-        <div className="field"><label>验证码</label><input className="mono" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>
+        <h1>Verify Email</h1>
+        <p>Enter your registered email and the verification code. The link in the email can also activate your account.</p>
+        <div className="field"><label>Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>
+        <div className="field"><label>Code</label><input className="mono" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>
         {error && <div className="auth-error">{error}</div>}
-        <button className="btn primary auth-submit" disabled={busy}>{busy ? "验证中…" : "验证并登录"}</button>
-        <div className="auth-switch"><button type="button" onClick={resend}>重新发送验证码</button><Link href="/login">返回登录</Link></div>
+        <button className="btn primary auth-submit" disabled={busy}>{busy ? "Verifying…" : "Verify & Sign In"}</button>
+        <div className="auth-switch"><button type="button" onClick={resend}>Resend Code</button><Link href="/login">Back to Login</Link></div>
       </form>
     </section>
   );

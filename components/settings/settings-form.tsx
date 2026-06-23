@@ -47,8 +47,8 @@ type ChannelOption = {
 };
 
 const announcementModeOptions = [
-  { value: "marquee", label: "轮播滚动" },
-  { value: "modal", label: "弹窗" },
+  { value: "marquee", label: "Marquee" },
+  { value: "modal", label: "Modal" },
 ];
 
 const smtpSecureOptions = [
@@ -80,33 +80,33 @@ export function SettingsForm() {
         body: JSON.stringify(settings),
       });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) { toast(data.error || "保存失败"); return; }
+      if (!r.ok) { toast(data.error || "Save failed"); return; }
       setSettings(data);
-      toast("设置已保存");
+      toast("Settings saved");
     } finally {
       setBusy(false);
     }
   }
 
   async function importConfig() {
-    if (!importText.trim()) { toast("请输入配置 JSON"); return; }
+    if (!importText.trim()) { toast("Please enter config JSON"); return; }
     let parsed: unknown;
-    try { parsed = JSON.parse(importText); } catch { toast("配置 JSON 格式错误"); return; }
+    try { parsed = JSON.parse(importText); } catch { toast("Invalid config JSON"); return; }
     const r = await fetch("/api/config/import", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(parsed) });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) { toast(data.error || "导入失败"); return; }
-    toast(`已导入 ${data.imported} 项配置`);
+    if (!r.ok) { toast(data.error || "Import failed"); return; }
+    toast(`Imported ${data.imported} config items`);
     setImportText("");
   }
 
   async function sendTestEmail() {
-    if (!testEmail.trim()) { toast("请输入测试收件邮箱"); return; }
+    if (!testEmail.trim()) { toast("Please enter a test recipient email"); return; }
     const r = await fetch("/api/settings/email/test", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to: testEmail }) });
     const data = await r.json().catch(() => ({}));
-    toast(r.ok ? "测试邮件已发送" : data.error || "发送失败");
+    toast(r.ok ? "Test email sent" : data.error || "Failed to send");
   }
 
-  if (!settings) return <div className="empty"><span className="loading-spinner" aria-label="加载中" /></div>;
+  if (!settings) return <div className="empty"><span className="loading-spinner" aria-label="Loading" /></div>;
 
   const fallbackChannel = channels.find(channel => channel.id === settings.fallbackChannelId);
   const fallbackModelOptions = fallbackChannel?.models.map(model => ({ value: model, label: model })) ?? [];
@@ -115,7 +115,7 @@ export function SettingsForm() {
     <div className="settings-panel">
       <div className="settings-grid">
         <div className="settings-card">
-          <h2>代理重试</h2>
+          <h2>Proxy Retry</h2>
         <div className="field">
           <label>最大重试次数</label>
           <input
@@ -124,44 +124,44 @@ export function SettingsForm() {
             value={settings.proxyMaxRetries}
             onChange={e => setSettings({ ...settings, proxyMaxRetries: Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1) })}
           />
-          <div className="hint">每次请求最多尝试的渠道数量。</div>
+          <div className="hint">Maximum number of channels to try per request.</div>
         </div>
-        <Toggle label="重试 429" hint="上游限流时尝试其他候选渠道。" checked={settings.proxyRetry429} onChange={proxyRetry429 => setSettings({ ...settings, proxyRetry429 })} />
-        <Toggle label="重试 5xx" hint="上游服务端错误时尝试其他候选渠道。" checked={settings.proxyRetry5xx} onChange={proxyRetry5xx => setSettings({ ...settings, proxyRetry5xx })} />
-        <Toggle label="重试网络错误" hint="连接失败、超时等网络错误时尝试其他候选渠道。" checked={settings.proxyRetryNetwork} onChange={proxyRetryNetwork => setSettings({ ...settings, proxyRetryNetwork })} />
+        <Toggle label="Retry 429" hint="Try alternative channels when upstream is rate-limited." checked={settings.proxyRetry429} onChange={proxyRetry429 => setSettings({ ...settings, proxyRetry429 })} />
+        <Toggle label="Retry 5xx" hint="Try alternative channels on upstream server errors." checked={settings.proxyRetry5xx} onChange={proxyRetry5xx => setSettings({ ...settings, proxyRetry5xx })} />
+        <Toggle label="Retry Network Errors" hint="Try alternative channels on network failures and timeouts." checked={settings.proxyRetryNetwork} onChange={proxyRetryNetwork => setSettings({ ...settings, proxyRetryNetwork })} />
         </div>
 
         <div className="settings-card">
-          <h2>Fallback 降级</h2>
-          <Toggle label="启用 Fallback" hint="常规渠道不可用或全部重试失败后，最后尝试指定渠道和模型。不是模型映射。" checked={settings.fallbackEnabled} onChange={fallbackEnabled => setSettings({ ...settings, fallbackEnabled })} />
+          <h2>Fallback</h2>
+          <Toggle label="Enable Fallback" hint="When regular channels fail or all retries are exhausted, try a specific fallback channel and model. Not a model mapping." checked={settings.fallbackEnabled} onChange={fallbackEnabled => setSettings({ ...settings, fallbackEnabled })} />
           <div className="field">
-            <label>Fallback 渠道</label>
+            <label>Fallback Channel</label>
             <Select
               className="fill-select"
               value={settings.fallbackChannelId || "__none"}
               onChange={fallbackChannelId => setSettings({ ...settings, fallbackChannelId: fallbackChannelId === "__none" ? "" : fallbackChannelId })}
               options={[
-                { value: "__none", label: "不使用 Fallback" },
+                { value: "__none", label: "No Fallback" },
                 ...channels.map(channel => ({
                   value: channel.id,
                   label: `${channel.name} (${channel.type})`,
-                  hint: `${channel.enabled ? "启用" : "停用"} / ${channel.status}`,
+                  hint: `${channel.enabled ? "Enabled" : "Disabled"} / ${channel.status}`,
                 })),
               ]}
             />
-            <div className="hint">请求会重新转换到该渠道协议；停用渠道不会被代理使用。</div>
+            <div className="hint">Requests will be re-converted to the channel protocol. Disabled channels are not used by the proxy.</div>
           </div>
           <div className="field">
-            <label>Fallback 模型</label>
+            <label>Fallback Model</label>
             <Select
               className="fill-select"
               editable
               value={settings.fallbackModel}
               onChange={fallbackModel => setSettings({ ...settings, fallbackModel })}
               options={fallbackModelOptions}
-              placeholder="例如 claude-sonnet-4-5 或 gpt-5-mini"
+              placeholder="e.g. claude-sonnet-4-5 or gpt-5-mini"
             />
-            <div className="hint">允许手动输入。该模型仅在触发 fallback 时替换请求模型。</div>
+            <div className="hint">Manual input allowed. This model replaces the request model only when fallback triggers.</div>
           </div>
         </div>
 
@@ -180,7 +180,7 @@ export function SettingsForm() {
         </div>
 
         <div className="settings-card settings-announcement-card wide">
-          <h2>公告</h2>
+          <h2>Announcement</h2>
           <Toggle label="启用公告" hint="开启后在用户后台展示公告，可选择滚动公告或弹窗公告。" checked={settings.announcementEnabled} onChange={announcementEnabled => setSettings({ ...settings, announcementEnabled })} />
           <div className="field-row">
             <div className="field"><label>展示方式</label><Select className="fill-select" value={settings.announcementMode} onChange={announcementMode => setSettings({ ...settings, announcementMode: announcementMode as AppSettings["announcementMode"] })} options={announcementModeOptions} /></div>
@@ -202,47 +202,47 @@ export function SettingsForm() {
           <div className="field"><label>网站地址</label><input className="mono" value={settings.siteUrl} onChange={e => setSettings({ ...settings, siteUrl: e.target.value })} placeholder="https://example.com" /></div>
           <div className="field"><label>网站 Logo URL</label><input className="mono" value={settings.siteLogoUrl} onChange={e => setSettings({ ...settings, siteLogoUrl: e.target.value })} placeholder="https://example.com/logo.svg" /><div className="hint">用于顶部品牌和浏览器标签页图标；留空使用默认圆点。</div></div>
           <Toggle label="启用 SMTP" hint="注册邮箱验证会通过该 SMTP 发送验证码和验证链接。" checked={settings.smtpEnabled} onChange={smtpEnabled => setSettings({ ...settings, smtpEnabled })} />
-          <div className="field-row"><div className="field"><label>SMTP Host</label><input className="mono" value={settings.smtpHost} onChange={e => setSettings({ ...settings, smtpHost: e.target.value })} /></div><div className="field"><label>端口</label><input className="mono" value={settings.smtpPort} onChange={e => setSettings({ ...settings, smtpPort: Number(e.target.value.replace(/\D/g, "")) || 587 })} /></div></div>
-          <div className="field-row"><div className="field"><label>加密方式</label><Select className="fill-select" value={settings.smtpSecure} onChange={smtpSecure => setSettings({ ...settings, smtpSecure: smtpSecure as AppSettings["smtpSecure"] })} options={smtpSecureOptions} /></div><div className="field"><label>SMTP 用户</label><input className="mono" value={settings.smtpUser} onChange={e => setSettings({ ...settings, smtpUser: e.target.value })} /></div></div>
+          <div className="field-row"><div className="field"><label>SMTP Host</label><input className="mono" value={settings.smtpHost} onChange={e => setSettings({ ...settings, smtpHost: e.target.value })} /></div><div className="field"><label>Port</label><input className="mono" value={settings.smtpPort} onChange={e => setSettings({ ...settings, smtpPort: Number(e.target.value.replace(/\D/g, "")) || 587 })} /></div></div>
+          <div className="field-row"><div className="field"><label>Encryption</label><Select className="fill-select" value={settings.smtpSecure} onChange={smtpSecure => setSettings({ ...settings, smtpSecure: smtpSecure as AppSettings["smtpSecure"] })} options={smtpSecureOptions} /></div><div className="field"><label>SMTP 用户</label><input className="mono" value={settings.smtpUser} onChange={e => setSettings({ ...settings, smtpUser: e.target.value })} /></div></div>
           <div className="field"><label>SMTP 密码 / 授权码</label><input className="mono" type="password" value={settings.smtpPassword === "__configured__" ? "" : settings.smtpPassword} placeholder={settings.smtpPassword === "__configured__" ? "已配置，留空不修改" : ""} onChange={e => setSettings({ ...settings, smtpPassword: e.target.value })} /></div>
-          <div className="field-row"><div className="field"><label>发件邮箱</label><input className="mono" value={settings.smtpFromEmail} onChange={e => setSettings({ ...settings, smtpFromEmail: e.target.value })} /></div><div className="field"><label>发件名称</label><input value={settings.smtpFromName} onChange={e => setSettings({ ...settings, smtpFromName: e.target.value })} /></div></div>
-          <div className="field-row"><div className="field"><label>测试收件邮箱</label><input className="mono" value={testEmail} onChange={e => setTestEmail(e.target.value)} /></div><div className="field"><label>&nbsp;</label><button className="btn" type="button" onClick={sendTestEmail}>发送测试邮件</button></div></div>
+          <div className="field-row"><div className="field"><label>From Email</label><input className="mono" value={settings.smtpFromEmail} onChange={e => setSettings({ ...settings, smtpFromEmail: e.target.value })} /></div><div className="field"><label>From Name</label><input value={settings.smtpFromName} onChange={e => setSettings({ ...settings, smtpFromName: e.target.value })} /></div></div>
+          <div className="field-row"><div className="field"><label>Test Recipient Email</label><input className="mono" value={testEmail} onChange={e => setTestEmail(e.target.value)} /></div><div className="field"><label>&nbsp;</label><button className="btn" type="button" onClick={sendTestEmail}>Send Test Email</button></div></div>
         </div>
 
         <div className="settings-side-stack">
           <div className="settings-card">
-            <h2>配置导入/导出</h2>
+            <h2>Config Import/Export</h2>
             <div className="page-actions" style={{ margin: 0 }}>
-              <a className="btn" href="/api/config/export" target="_blank">导出配置</a>
+              <a className="btn" href="/api/config/export" target="_blank">Export Config</a>
             </div>
             <div className="field">
-              <label>导入配置 JSON</label>
-              <textarea className="mono" value={importText} onChange={e => setImportText(e.target.value)} placeholder="粘贴 /api/config/export 的 JSON，可恢复渠道、映射、定价和设置。脱敏导出的密钥不会恢复。" />
+              <label>Import Config JSON</label>
+              <textarea className="mono" value={importText} onChange={e => setImportText(e.target.value)} placeholder="Paste JSON from /api/config/export to restore channels, mappings, pricing, and settings. Sanitized keys will not be restored." />
             </div>
-            <button className="btn" type="button" onClick={importConfig}>导入配置</button>
+            <button className="btn" type="button" onClick={importConfig}>Import Config</button>
           </div>
 
           <div className="settings-card">
-            <h2>日志导出</h2>
+            <h2>Log Export</h2>
             <div className="page-actions settings-export-actions" style={{ margin: 0 }}>
-              <a className="btn" href="/api/export?type=request_logs&format=csv" target="_blank">请求日志 CSV</a>
-              <a className="btn" href="/api/export?type=channel_test_logs&format=csv" target="_blank">渠道测试 CSV</a>
-              <a className="btn" href="/api/export?type=activities&format=csv" target="_blank">审计日志 CSV</a>
+              <a className="btn" href="/api/export?type=request_logs&format=csv" target="_blank">Request Logs CSV</a>
+              <a className="btn" href="/api/export?type=channel_test_logs&format=csv" target="_blank">Channel Tests CSV</a>
+              <a className="btn" href="/api/export?type=activities&format=csv" target="_blank">Audit Logs CSV</a>
             </div>
           </div>
 
           <div className="settings-card">
-            <h2>默认用户限制</h2>
-            <div className="field-row"><div className="field"><LabelHelp label="默认 RPM" help="Requests Per Minute，每分钟最多允许的请求次数。" /><input className="mono" value={settings.defaultRateLimitRpm || ""} placeholder="不限" onChange={e => setSettings({ ...settings, defaultRateLimitRpm: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></div><div className="field"><LabelHelp label="默认 TPM" help="Tokens Per Minute，每分钟最多允许消耗的输入与输出 Token 总数。" /><input className="mono" value={settings.defaultRateLimitTpm || ""} placeholder="不限" onChange={e => setSettings({ ...settings, defaultRateLimitTpm: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></div></div>
-            <div className="field"><LabelHelp label="默认最大并发" help="同一用户同一时间最多允许多少个请求正在运行。" /><input className="mono" value={settings.defaultMaxConcurrency || ""} placeholder="不限" onChange={e => setSettings({ ...settings, defaultMaxConcurrency: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></div>
-            <div className="field"><LabelHelp label="全局计费倍率" help="按模型定价计算出的费用会统一乘以该倍率，影响费用展示和用户额度扣减。" /><input className="mono" value={settings.globalBillingMultiplier} placeholder="1" onChange={e => setSettings({ ...settings, globalBillingMultiplier: Math.max(0, Number(e.target.value.replace(/[^\d.]/g, "")) || 0) })} /></div>
-            <div className="hint">用户未单独配置这些限制时使用这里的默认值；填空或 0 表示不限制。</div>
+            <h2>Default User Limits</h2>
+            <div className="field-row"><div className="field"><LabelHelp label="Default RPM" help="Requests Per Minute — max requests allowed per minute." /><input className="mono" value={settings.defaultRateLimitRpm || ""} placeholder="No limit" onChange={e => setSettings({ ...settings, defaultRateLimitRpm: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></div><div className="field"><LabelHelp label="Default TPM" help="Tokens Per Minute — max input + output tokens allowed per minute." /><input className="mono" value={settings.defaultRateLimitTpm || ""} placeholder="No limit" onChange={e => setSettings({ ...settings, defaultRateLimitTpm: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></div></div>
+            <div className="field"><LabelHelp label="Max Concurrency" help="Maximum number of concurrent requests allowed per user." /><input className="mono" value={settings.defaultMaxConcurrency || ""} placeholder="No limit" onChange={e => setSettings({ ...settings, defaultMaxConcurrency: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></div>
+            <div className="field"><LabelHelp label="Global Billing Multiplier" help="All calculated costs are multiplied by this factor, affecting displayed costs and user quota deductions." /><input className="mono" value={settings.globalBillingMultiplier} placeholder="1" onChange={e => setSettings({ ...settings, globalBillingMultiplier: Math.max(0, Number(e.target.value.replace(/[^\d.]/g, "")) || 0) })} /></div>
+            <div className="hint">Defaults apply when a user has no individual configuration. Empty or 0 means no limit.</div>
           </div>
         </div>
       </div>
 
       <div className="page-actions">
-        <button className="btn primary" onClick={save} disabled={busy}>{busy ? "保存中…" : "保存设置"}</button>
+        <button className="btn primary" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save Settings"}</button>
       </div>
     </div>
   );
@@ -266,7 +266,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint: strin
         <div className="hint">{hint}</div>
       </div>
       <button className={`toggle-label ${checked ? "on" : "off"}`} type="button" onClick={() => onChange(!checked)}>
-        <span className="dot" />{checked ? "开启" : "关闭"}
+        <span className="dot" />{checked ? "On" : "Off"}
       </button>
     </div>
   );

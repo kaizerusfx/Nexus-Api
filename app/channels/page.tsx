@@ -21,14 +21,14 @@ export default async function ChannelsPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="渠道"
+        title="Channels"
         sub={
           <>
-            <span>上游服务商</span>
+            <span>Upstream Providers</span>
             <span className="sep">/</span>
-            <span>共 {all.length} 个</span>
+            <span>{all.length} total</span>
             <span className="sep">/</span>
-            <span>{enabled} 个启用，{throttled} 个限流，{degraded} 个降级</span>
+            <span>{enabled} enabled, {throttled} throttled, {degraded} degraded</span>
           </>
         }
       />

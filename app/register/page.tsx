@@ -25,7 +25,7 @@ export default function RegisterPage() {
     try {
       const res = await fetch("/api/auth/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username, displayName, email, password }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(data.error || "注册失败"); return; }
+      if (!res.ok) { setError(data.error || "Registration failed"); return; }
       if (data.needsVerification === false) {
         router.push("/dashboard");
         router.refresh();
@@ -44,7 +44,7 @@ export default function RegisterPage() {
     try {
       const res = await fetch("/api/auth/verify-email", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, code }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(data.error || "验证失败"); return; }
+      if (!res.ok) { setError(data.error || "Verification failed"); return; }
       router.push("/dashboard");
       router.refresh();
     } finally {
@@ -57,12 +57,12 @@ export default function RegisterPage() {
       <section className="auth-page">
         <form className="auth-card" onSubmit={verify}>
           <div className="auth-kicker mono">{siteName} / verify email</div>
-          <h1>验证邮箱</h1>
-          <p>验证码已发送到 {email}。输入 6 位验证码，或点击邮件里的验证链接。</p>
-          <div className="field"><label>验证码</label><input className="mono" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} autoFocus /></div>
+          <h1>Verify Email</h1>
+          <p>A verification code has been sent to {email}. Enter the 6-digit code or click the link in the email.</p>
+          <div className="field"><label>Verification Code</label><input className="mono" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} autoFocus /></div>
           {error && <div className="auth-error">{error}</div>}
-          <button className="btn primary auth-submit" disabled={busy}>{busy ? "验证中…" : "验证并登录"}</button>
-          <div className="auth-switch"><button type="button" onClick={() => setStep("form")}>返回修改信息</button></div>
+          <button className="btn primary auth-submit" disabled={busy}>{busy ? "Verifying…" : "Verify & Sign In"}</button>
+          <div className="auth-switch"><button type="button" onClick={() => setStep("form")}>Back to Form</button></div>
         </form>
       </section>
     );
@@ -72,15 +72,15 @@ export default function RegisterPage() {
     <section className="auth-page">
       <form className="auth-card" onSubmit={submit}>
         <div className="auth-kicker mono">{siteName} / create account</div>
-        <h1>注册 {siteName} 账号</h1>
-        <p>欢迎加入，创建账号后即可开始使用。</p>
-        <div className="field"><label>用户名</label><input value={username} onChange={e => setUsername(e.target.value)} autoFocus /></div>
-        <div className="field"><label>显示名称</label><input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="默认使用用户名" /></div>
-        <div className="field"><label>邮箱</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></div>
-        <div className="field"><label>密码</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="至少 8 个字符" /></div>
+        <h1>Create {siteName} Account</h1>
+        <p>Welcome! Create an account to get started.</p>
+        <div className="field"><label>Username</label><input value={username} onChange={e => setUsername(e.target.value)} autoFocus /></div>
+        <div className="field"><label>Display Name</label><input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Defaults to username" /></div>
+        <div className="field"><label>Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></div>
+        <div className="field"><label>Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" /></div>
         {error && <div className="auth-error">{error}</div>}
-        <button className="btn primary auth-submit" disabled={busy}>{busy ? "注册中…" : "注册并登录"}</button>
-        <div className="auth-switch">已有账号？<Link href="/login">登录</Link></div>
+        <button className="btn primary auth-submit" disabled={busy}>{busy ? "Registering…" : "Register & Sign In"}</button>
+        <div className="auth-switch">Already have an account? <Link href="/login">Sign In</Link></div>
       </form>
     </section>
   );

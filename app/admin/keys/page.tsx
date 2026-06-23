@@ -20,14 +20,14 @@ export default async function AdminKeysPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="管理 API 密钥"
+        title="Manage API Keys"
         sub={
           <>
-            <span>{all.length} 个密钥</span>
+            <span>{all.length} Keys</span>
             <span className="sep">/</span>
-            <span>{active} 个活跃</span>
+            <span>{active} Active</span>
             <span className="sep">/</span>
-            <span>{disabled} 个已停用</span>
+            <span>{disabled} Disabled</span>
           </>
         }
       />

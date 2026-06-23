@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     const currentUser = await requireUser();
     const body = await req.json().catch(() => null);
     if (!body || typeof body.name !== "string" || !body.name.trim()) {
-      return NextResponse.json({ error: "请输入名称" }, { status: 400 });
+      return NextResponse.json({ error: "Please enter a name" }, { status: 400 });
     }
     const name = body.name.trim();
     const quota = Number(body.quota) || 0;

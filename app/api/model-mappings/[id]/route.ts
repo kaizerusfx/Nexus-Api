@@ -40,7 +40,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   if (usePostgres()) {
     const { pgDb, pgSchema } = await import("@/lib/db/pg");
     const row = (await pgDb.select().from(pgSchema.modelMappings).where(eq(pgSchema.modelMappings.id, id)).limit(1))[0];
-    if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     const body = await req.json().catch(() => ({}));
     const targetProvider = body.targetProvider === "claude" || body.targetProvider === "openai" ? body.targetProvider as "claude" | "openai" : (row.targetProvider ?? row.provider) as "claude" | "openai";
     const inboundModel = typeof body.inboundModel === "string" ? body.inboundModel.trim() : "";
@@ -60,7 +60,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     }
   }
   const row = db.select().from(schema.modelMappings).where(eq(schema.modelMappings.id, id)).get();
-  if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+  if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
   const targetProvider = body.targetProvider === "claude" || body.targetProvider === "openai" ? body.targetProvider as "claude" | "openai" : (row.targetProvider ?? row.provider) as "claude" | "openai";
@@ -95,13 +95,13 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
   if (usePostgres()) {
     const { pgDb, pgSchema } = await import("@/lib/db/pg");
     const row = (await pgDb.select().from(pgSchema.modelMappings).where(eq(pgSchema.modelMappings.id, id)).limit(1))[0];
-    if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     await pgDb.delete(pgSchema.modelMappings).where(eq(pgSchema.modelMappings.id, id));
     await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `删除模型映射 ${row.provider}:${row.inboundModel}`, actor: actor.username });
     return NextResponse.json({ ok: true });
   }
   const row = db.select().from(schema.modelMappings).where(eq(schema.modelMappings.id, id)).get();
-  if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+  if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
   db.delete(schema.modelMappings).where(eq(schema.modelMappings.id, id)).run();
   db.insert(schema.activities).values({
     ts: Date.now(),

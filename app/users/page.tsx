@@ -6,8 +6,8 @@ export default async function UsersPage() {
   return (
     <section>
       <div className="section-title">
-        <h1>用户管理</h1>
-        <p>管理控制台用户与角色，角色包括超级管理员、管理员和用户。</p>
+        <h1>User Management</h1>
+        <p>Manage console users and roles — super admin, admin, and user.</p>
       </div>
       <UsersTable />
     </section>

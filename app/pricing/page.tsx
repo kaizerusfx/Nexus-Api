@@ -6,8 +6,8 @@ export default async function PricingPage() {
   return (
     <section>
       <div className="section-title">
-        <h1>模型定价</h1>
-        <p>按渠道和模型配置输入/输出 Token 单价，未选择渠道时作为该服务商模型默认价。</p>
+        <h1>Model Pricing</h1>
+        <p>Configure input/output token prices per channel and model. Unassigned prices serve as provider defaults.</p>
       </div>
       <PricingTable />
     </section>

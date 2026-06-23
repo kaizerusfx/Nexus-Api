@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     const user = await requireUser();
     const type = req.nextUrl.searchParams.get("type") || "request_logs";
     const format = req.nextUrl.searchParams.get("format") || "json";
-    if (type !== "request_logs" && !isAdmin(user)) return NextResponse.json({ error: "无权导出管理数据" }, { status: 403 });
+    if (type !== "request_logs" && !isAdmin(user)) return NextResponse.json({ error: "Not authorized to export admin data" }, { status: 403 });
     const userId = scopedUserId(user, requestedUserId(req.nextUrl));
     const rows = await exportRows(type, userId);
     if (format === "csv") {

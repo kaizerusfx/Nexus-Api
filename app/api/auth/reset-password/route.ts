@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const code = typeof body.code === "string" ? body.code.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  if (password.length < 8) return NextResponse.json({ error: "密码至少 8 个字符" }, { status: 400 });
+  if (password.length < 8) return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
   const result = token ? await verifyEmailTokenAsync(token, "reset_password") : await verifyEmailCodeAsync(email, code, "reset_password");
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   const user = usePostgres()
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       return (await pgDb.select().from(pgSchema.users).where(eq(pgSchema.users.id, result.row.userId)).limit(1))[0];
     })()
     : db.select().from(schema.users).where(eq(schema.users.id, result.row.userId)).get();
-  if (!user || user.status === "disabled") return NextResponse.json({ error: "账号不可用" }, { status: 403 });
+  if (!user || user.status === "disabled") return NextResponse.json({ error: "Account unavailable" }, { status: 403 });
   await consumeVerificationAsync(result.row.id);
   if (usePostgres()) {
     const { pgDb, pgSchema } = await import("@/lib/db/pg");

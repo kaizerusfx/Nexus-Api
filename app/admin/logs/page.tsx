@@ -19,12 +19,12 @@ export default async function AdminLogsPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="管理请求日志"
+        title="Admin Request Logs"
         sub={
           <>
-            <span>全局日志流</span>
+            <span>Global Log Stream</span>
             <span className="sep">/</span>
-            <span className="mono dim">支持按用户筛选</span>
+            <span className="mono dim">Filter by user</span>
           </>
         }
       />

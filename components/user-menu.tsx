@@ -23,8 +23,8 @@ export function UserMenu({ label }: { label: string }) {
         <span>{label}</span>
       </summary>
       <div className="user-menu-panel">
-        <Link href="/account" onClick={() => { if (detailsRef.current) detailsRef.current.open = false; }}>个人信息</Link>
-        <button type="button" onClick={logout}>退出登录</button>
+        <Link href="/account" onClick={() => { if (detailsRef.current) detailsRef.current.open = false; }}>Account</Link>
+        <button type="button" onClick={logout}>Sign Out</button>
       </div>
     </details>
   );

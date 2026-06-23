@@ -36,11 +36,11 @@ export function AnnouncementSurface({ announcement, scope = "app" }: { announcem
       <div className="modal announcement-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-head">
           <h2>{announcement.title}</h2>
-          <button className="modal-close" type="button" onClick={close} aria-label="关闭">×</button>
+          <button className="modal-close" type="button" onClick={close} aria-label="Close">×</button>
         </div>
         <div className="modal-body announcement-html" dangerouslySetInnerHTML={{ __html: announcement.html }} />
         <div className="modal-foot">
-          <button className="btn primary" type="button" onClick={close}>知道了</button>
+          <button className="btn primary" type="button" onClick={close}>Got it</button>
         </div>
       </div>
     </div>

@@ -42,8 +42,8 @@ export function UserTokenChart({ data }: { data: Point[] }) {
 }
 
 function label(key: string) {
-  if (key === "input") return "输入";
-  if (key === "output") return "输出";
-  if (key === "cacheRead") return "命中缓存";
-  return "创建缓存";
+  if (key === "input") return "Input";
+  if (key === "output") return "Output";
+  if (key === "cacheRead") return "Cache Hit";
+  return "Cache Create";
 }

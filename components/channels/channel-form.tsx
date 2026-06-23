@@ -92,8 +92,8 @@ export function ChannelForm({
   }
 
   async function submit() {
-    if (!name.trim()) { toast("请输入名称"); return; }
-    if (!baseUrl.trim()) { toast("请输入基础地址"); return; }
+    if (!name.trim()) { toast("Please enter a name"); return; }
+    if (!baseUrl.trim()) { toast("Please enter a base URL"); return; }
     setBusy(true);
     try {
       const isEdit = !!editingId;
@@ -116,8 +116,8 @@ export function ChannelForm({
         },
       );
       const data = await r.json();
-      if (!r.ok) { toast(data.error || "保存失败"); return; }
-      toast(isEdit ? `已更新 ${name}` : "渠道已保存。已加入健康检查队列。");
+      if (!r.ok) { toast(data.error || "Save failed"); return; }
+      toast(isEdit ? `Updated ${name}` : "Channel saved. Added to health check queue.");
       onSaved();
       close();
     } finally {
@@ -126,8 +126,8 @@ export function ChannelForm({
   }
 
   async function fetchModels() {
-    if (!baseUrl.trim()) { toast("请输入基础地址"); return; }
-    if (!editingId && !apiKey.trim()) { toast("请输入 API 密钥"); return; }
+    if (!baseUrl.trim()) { toast("Please enter a base URL"); return; }
+    if (!editingId && !apiKey.trim()) { toast("Please enter an API key"); return; }
     setFetchingModels(true);
     try {
       const r = await fetch("/api/channels/models", {
@@ -136,9 +136,9 @@ export function ChannelForm({
         body: JSON.stringify({ id: editingId, type, baseUrl, apiKey }),
       });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) { toast(data.error || "拉取失败"); return; }
+      if (!r.ok) { toast(data.error || "Fetch failed"); return; }
       setModels(data.models ?? []);
-      toast(`已拉取 ${data.models?.length ?? 0} 个模型`);
+      toast(`Fetched ${data.models?.length ?? 0} models`);
     } finally {
       setFetchingModels(false);
     }
@@ -152,8 +152,8 @@ export function ChannelForm({
         <div className="modal-backdrop" onClick={close}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>{isEdit ? "编辑渠道" : "添加渠道"}</h2>
-              <button className="modal-close" onClick={close} aria-label="关闭">×</button>
+              <h2>{isEdit ? "Edit Channel" : "Add Channel"}</h2>
+              <button className="modal-close" onClick={close} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
               <div className="field">
@@ -161,7 +161,7 @@ export function ChannelForm({
                 <input
                   ref={firstFieldRef}
                   type="text"
-                  placeholder="例如：Anthropic 直连"
+                  placeholder="e.g. Anthropic Direct"
                   value={name}
                   onChange={e => setName(e.target.value)}
                 />
@@ -194,11 +194,11 @@ export function ChannelForm({
                   <input
                     type="text"
                     className="mono"
-                    placeholder="0 不限制"
+                    placeholder="0 = unlimited"
                     value={maxConcurrency}
                     onChange={e => setMaxConcurrency(e.target.value.replace(/\D/g, ""))}
                   />
-                  <div className="hint">0 表示不限制。</div>
+                  <div className="hint">0 means unlimited.</div>
                 </div>
               </div>
               <div className="field-row">
@@ -207,11 +207,11 @@ export function ChannelForm({
                   <input
                     type="text"
                     className="mono"
-                    placeholder="0 关闭"
+                    placeholder="0 = off"
                     value={monitorIntervalSec}
                     onChange={e => setMonitorIntervalSec(e.target.value.replace(/\D/g, ""))}
                   />
-                  <div className="hint">单位秒，例如 15 表示每 15 秒测试一次。0 表示关闭。</div>
+                  <div className="hint">In seconds. e.g. 15 = test every 15s. 0 = off.</div>
                 </div>
                 <div className="field">
                   <label>测试模型</label>
@@ -220,11 +220,11 @@ export function ChannelForm({
                     value={testModel || "__auto"}
                     onChange={v => setTestModel(v === "__auto" ? "" : v)}
                     options={[
-                      { value: "__auto", label: "自动（第一个模型）" },
+                      { value: "__auto", label: "Auto (first model)" },
                       ...models.filter(m => m !== "*").map(m => ({ value: m, label: m })),
                     ]}
                   />
-                  <div className="hint">用于渠道健康检查，会发起真实最小模型请求。</div>
+                  <div className="hint">Used for health checks. Sends a minimal model request.</div>
                 </div>
               </div>
               <div className="field">
@@ -242,11 +242,11 @@ export function ChannelForm({
                 <input
                   type="text"
                   className="mono"
-                  placeholder={isEdit ? "留空保持原值" : "sk-…"}
+                  placeholder={isEdit ? "Leave empty to keep current" : "sk-…"}
                   value={apiKey}
                   onChange={e => setApiKey(e.target.value)}
                 />
-                {isEdit && <div className="hint">出于安全，编辑时不回显现有密钥。</div>}
+                {isEdit && <div className="hint">For security, existing key is not shown when editing.</div>}
               </div>
               <ModelMultiSelect
                 value={models}
@@ -260,9 +260,9 @@ export function ChannelForm({
               />
             </div>
             <div className="modal-foot">
-              <button className="btn ghost" onClick={close}>取消</button>
+              <button className="btn ghost" onClick={close}>Cancel</button>
               <button className="btn primary" onClick={submit} disabled={busy}>
-                {busy ? "保存中…" : "保存"}
+                {busy ? "Saving…" : "Save"}
               </button>
             </div>
           </div>
@@ -336,12 +336,12 @@ function ModelMultiSelect({
   return (
     <fieldset className="model-picker">
       <legend>
-        模型列表 <span className="dim mono" style={{ fontSize: 10, fontWeight: 400 }}>已选 {value.length}</span>
+        Models <span className="dim mono" style={{ fontSize: 10, fontWeight: 400 }}>{value.length} selected</span>
       </legend>
 
       <div className="model-tools">
         <button type="button" className="btn sm ghost" onClick={onFetchModels} disabled={fetchingModels}>
-          {fetchingModels ? "拉取中…" : "从上游拉取"}
+          {fetchingModels ? "Fetching…" : "Fetch from Upstream"}
         </button>
       </div>
 
@@ -350,7 +350,7 @@ function ModelMultiSelect({
           <input
             type="text"
             className="mono"
-            placeholder="选择预置或输入自定义 + Enter"
+            placeholder="Select preset or type custom + Enter"
             value={customModel}
             onChange={e => { onCustomModelChange(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
@@ -360,12 +360,12 @@ function ModelMultiSelect({
             type="button"
             className="combo-toggle"
             onClick={() => setOpen(o => !o)}
-            aria-label="展开预置"
+            aria-label="Show presets"
           />
           {open && (
             <div className="combo-menu">
               {showEmpty ? (
-                <div className="combo-empty mono">无匹配项，直接按 Enter 添加自定义</div>
+                <div className="combo-empty mono">No matches. Press Enter to add custom.</div>
               ) : (
                 filtered.map((m, i) => (
                   <div
@@ -375,7 +375,7 @@ function ModelMultiSelect({
                     onMouseDown={e => { e.preventDefault(); pick(m); }}
                   >
                     <span>{m}</span>
-                    <span className="dim">predefined</span>
+                    <span className="dim">Preset</span>
                   </div>
                 ))
               )}
@@ -387,7 +387,7 @@ function ModelMultiSelect({
           className="btn sm"
           onClick={() => { if (canAdd) { onAddCustom(); setOpen(false); } }}
           disabled={!canAdd}
-        >+ 添加</button>
+        >+ Add</button>
       </div>
 
       {value.length > 0 && (

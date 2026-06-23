@@ -5,31 +5,31 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const TABS = [
-  { href: "/dashboard", key: "D", label: "我的总览" },
-  { href: "/keys",      key: "K", label: "密钥" },
-  { href: "/logs",      key: "L", label: "日志" },
-  { href: "/console/docs", key: "?", label: "文档" },
+  { href: "/dashboard", key: "D", label: "My Overview" },
+  { href: "/keys",      key: "K", label: "Keys" },
+  { href: "/logs",      key: "L", label: "Logs" },
+  { href: "/console/docs", key: "?", label: "Docs" },
 ];
 
 const ADMIN_TABS = [
-  { href: "/dashboard",       key: "I", label: "我的总览" },
-  { href: "/admin/dashboard", key: "D", label: "管理总览" },
-  { href: "/users",           key: "U", label: "用户" },
-  { href: "/channels",        key: "C", label: "渠道" },
-  { href: "/models",          key: "O", label: "模型" },
-  { href: "/admin/keys",      key: "K", label: "密钥" },
-  { href: "/admin/logs",      key: "L", label: "日志" },
-  { href: "/console/docs",    key: "?", label: "文档" },
+  { href: "/dashboard",       key: "I", label: "My Overview" },
+  { href: "/admin/dashboard", key: "D", label: "Admin Overview" },
+  { href: "/users",           key: "U", label: "Users" },
+  { href: "/channels",        key: "C", label: "Channels" },
+  { href: "/models",          key: "O", label: "Models" },
+  { href: "/admin/keys",      key: "K", label: "Keys" },
+  { href: "/admin/logs",      key: "L", label: "Logs" },
+  { href: "/console/docs",    key: "?", label: "Docs" },
 ];
 
 const MORE_TABS = [
-  { href: "/admin/channel-status", key: "H", label: "状态" },
-  { href: "/mappings",        key: "M", label: "映射" },
-  { href: "/pricing",         key: "P", label: "定价" },
-  { href: "/gift-cards",      key: "G", label: "礼品卡" },
-  { href: "/rankings",        key: "R", label: "排行榜" },
-  { href: "/audit",           key: "A", label: "审计日志" },
-  { href: "/settings",        key: "S", label: "设置" },
+  { href: "/admin/channel-status", key: "H", label: "Health" },
+  { href: "/mappings",        key: "M", label: "Mappings" },
+  { href: "/pricing",         key: "P", label: "Pricing" },
+  { href: "/gift-cards",      key: "G", label: "Gift Cards" },
+  { href: "/rankings",        key: "R", label: "Rankings" },
+  { href: "/audit",           key: "A", label: "Audit Log" },
+  { href: "/settings",        key: "S", label: "Settings" },
 ];
 
 export function NavTabs({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -55,7 +55,7 @@ export function NavTabs({ isAdmin = false }: { isAdmin?: boolean }) {
       })}
       {moreTabs.length > 0 && <details ref={moreRef} className={`nav-more${moreActive ? " active" : ""}`}>
         <summary>
-          <span className="key">··</span> 更多
+          <span className="key">··</span> More
         </summary>
         <div className="nav-more-menu">
           {moreTabs.map(t => {

@@ -28,7 +28,7 @@ function ResetPasswordForm() {
     try {
       const res = await fetch("/api/auth/reset-password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, email, code, password }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(data.error || "重置失败"); return; }
+      if (!res.ok) { setError(data.error || "Reset failed"); return; }
       router.push("/login");
     } finally { setBusy(false); }
   }
@@ -37,14 +37,14 @@ function ResetPasswordForm() {
     <section className="auth-page">
       <form className="auth-card" onSubmit={submit}>
         <div className="auth-kicker mono">{siteName} / reset password</div>
-        <h1>重置密码</h1>
-        <p>{token ? "设置你的新密码。" : "输入邮箱、验证码和新密码。"}</p>
-        {!token && <div className="field"><label>邮箱</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} autoFocus /></div>}
-        {!token && <div className="field"><label>验证码</label><input className="mono" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>}
-        <div className="field"><label>新密码</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="至少 8 个字符" /></div>
+        <h1>Reset Password</h1>
+        <p>{token ? "Set your new password." : "Enter your email, code, and new password."}</p>
+        {!token && <div className="field"><label>Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} autoFocus /></div>}
+        {!token && <div className="field"><label>Code</label><input className="mono" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></div>}
+        <div className="field"><label>New Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" /></div>
         {error && <div className="auth-error">{error}</div>}
-        <button className="btn primary auth-submit" disabled={busy}>{busy ? "重置中…" : "重置密码"}</button>
-        <div className="auth-switch"><Link href="/forgot-password">重新发送邮件</Link><Link href="/login">返回登录</Link></div>
+        <button className="btn primary auth-submit" disabled={busy}>{busy ? "Resetting…" : "Reset Password"}</button>
+        <div className="auth-switch"><Link href="/forgot-password">Resend Email</Link><Link href="/login">Back to Login</Link></div>
       </form>
     </section>
   );

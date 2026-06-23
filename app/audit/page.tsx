@@ -12,12 +12,12 @@ export default async function AuditPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="审计日志"
+        title="Audit Logs"
         sub={
           <>
-            <span>管理操作记录</span>
+            <span>Admin Activity Log</span>
             <span className="sep">/</span>
-            <span>{activity.length.toLocaleString()} 条</span>
+            <span>{activity.length.toLocaleString()} entries</span>
           </>
         }
       />

@@ -8,8 +8,8 @@ export default async function GiftCardsPage() {
   return (
     <section>
       <div className="section-title">
-        <h1>礼品卡</h1>
-        <p>生成一次性礼品卡，用户核销后可增加账户额度。</p>
+        <h1>Gift Cards</h1>
+        <p>Generate one-time gift cards that users can redeem for account credit.</p>
       </div>
       <AdminGiftCards />
     </section>

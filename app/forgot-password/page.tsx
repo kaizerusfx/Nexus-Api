@@ -20,8 +20,8 @@ export default function ForgotPasswordPage() {
     try {
       const res = await fetch("/api/auth/forgot-password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(data.error || "发送失败"); return; }
-      setMessage("如果该邮箱存在，重置邮件已经发送。");
+      if (!res.ok) { setError(data.error || "Failed to send"); return; }
+      setMessage("If that email exists, a reset link has been sent.");
     } finally { setBusy(false); }
   }
 
@@ -29,13 +29,13 @@ export default function ForgotPasswordPage() {
     <section className="auth-page">
       <form className="auth-card" onSubmit={submit}>
         <div className="auth-kicker mono">{siteName} / password recovery</div>
-        <h1>找回密码</h1>
-        <p>输入注册邮箱，系统会发送验证码和重置链接。</p>
-        <div className="field"><label>邮箱</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} autoFocus /></div>
+        <h1>Reset Password</h1>
+        <p>Enter your registered email to receive a verification code and reset link.</p>
+        <div className="field"><label>Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} autoFocus /></div>
         {message && <div className="auth-debug">{message}</div>}
         {error && <div className="auth-error">{error}</div>}
-        <button className="btn primary auth-submit" disabled={busy}>{busy ? "发送中…" : "发送重置邮件"}</button>
-        <div className="auth-switch"><Link href="/reset-password">已有验证码？重置密码</Link><Link href="/login">返回登录</Link></div>
+        <button className="btn primary auth-submit" disabled={busy}>{busy ? "Sending…" : "Send Reset Email"}</button>
+        <div className="auth-switch"><Link href="/reset-password">Have a code? Reset Password</Link><Link href="/login">Back to Login</Link></div>
       </form>
     </section>
   );

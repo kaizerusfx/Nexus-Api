@@ -216,9 +216,9 @@ export function LogStream({ initial, mode = "user", users = [] }: { initial: Log
             options={[{ value: "all", label: "全部用户" }, ...users.map(u => ({ value: u.id, label: `${u.displayName} (${u.username})` }))]}
           />
         )}
-        <Select value={providerFilter} onChange={setProviderFilter} options={[{ value: "all", label: "全部服务商" }, { value: "claude", label: "Claude" }, { value: "openai", label: "OpenAI" }]} />
-        {isAdminMode && <Select value={channelFilter} onChange={setChannelFilter} options={[{ value: "all", label: "全部渠道" }, ...channelOptions.map(name => ({ value: name, label: name }))]} />}
-        <Select value={modelFilter} onChange={setModelFilter} options={[{ value: "all", label: "全部模型" }, ...modelOptions.map(name => ({ value: name, label: name }))]} />
+        <Select value={providerFilter} onChange={setProviderFilter} options={[{ value: "all", label: "All Providers" }, { value: "claude", label: "Claude" }, { value: "openai", label: "OpenAI" }]} />
+        {isAdminMode && <Select value={channelFilter} onChange={setChannelFilter} options={[{ value: "all", label: "All Channels" }, ...channelOptions.map(name => ({ value: name, label: name }))]} />}
+        <Select value={modelFilter} onChange={setModelFilter} options={[{ value: "all", label: "All Models" }, ...modelOptions.map(name => ({ value: name, label: name }))]} />
         <div className="spacer" />
         <span className="dim mono" style={{ fontSize: 11.5 }}>{loading ? <span className="loading-spinner" aria-label="加载中" /> : `${total} logs`}</span>
       </div>
@@ -227,22 +227,22 @@ export function LogStream({ initial, mode = "user", users = [] }: { initial: Log
         <div className={`log-row head ${isAdminMode ? "admin" : ""}`}>
           <span>{sortButton("ts", "时间")}</span>
           <span>{sortButton("requestId", "请求ID")}</span>
-          <span>{sortButton("keyName", "密钥")}</span>
-          {isAdminMode && <span>{sortButton("userName", "用户昵称")}</span>}
-          <span>{sortButton("channelName", isAdminMode ? "渠道" : "服务商")}</span>
-          <span>{sortButton("model", "模型")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("status", "状态")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("ttftMs", "首字")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("durationMs", "完成")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("tokensIn", "输入")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("tokensOut", "输出")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("cacheReadTokens", "命中")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("cacheCreationTokens", "创建")}</span>
-          <span style={{ textAlign: "right" }}>{sortButton("cost", "消费")}</span>
+          <span>{sortButton("keyName", "Key")}</span>
+          {isAdminMode && <span>{sortButton("userName", "User")}</span>}
+          <span>{sortButton("channelName", isAdminMode ? "Channel" : "Provider")}</span>
+          <span>{sortButton("model", "Model")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("status", "Status")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("ttftMs", "TTFT")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("durationMs", "Duration")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("tokensIn", "Input")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("tokensOut", "Output")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("cacheReadTokens", "Cache Hit")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("cacheCreationTokens", "Cache Create")}</span>
+          <span style={{ textAlign: "right" }}>{sortButton("cost", "Cost")}</span>
         </div>
         {loading && <div className="empty"><span className="loading-spinner" aria-label="加载中" /></div>}
         {!loading && rows.length === 0 && (
-          <div className="empty">无日志 <span className="mono">// no rows</span></div>
+          <div className="empty">No logs <span className="mono">// no rows</span></div>
         )}
         {sortedRows.map((r, i) => {
           const cls = statusClass(r.status);
@@ -257,14 +257,14 @@ export function LogStream({ initial, mode = "user", users = [] }: { initial: Log
               <span className="ts">{fmtClockStamp(r.ts)}</span>
               <span className="reqid" title={r.requestId}>{r.requestId ? r.requestId.slice(0, 8) : "—"}</span>
               <span className="key">{r.keyPrefix}</span>
-              {isAdminMode && <span className="user" title={r.username ? `${r.userName || "未知用户"} (${r.username})` : r.userName || "未知用户"}>{r.userName || "未知用户"}</span>}
+              {isAdminMode && <span className="user" title={r.username ? `${r.userName || "Unknown user"} (${r.username})` : r.userName || "Unknown user"}>{r.userName || "Unknown user"}</span>}
               <span className={`channel ${r.channelType}`}>{isAdminMode ? r.channelName : providerLabel(r.channelType)}</span>
               <span className="model" title={displayModelTitle(r, isAdminMode)}>
                 {displayModel(r, isAdminMode)}
               </span>
-              <span className={cls} style={{ textAlign: "right" }}>{statusLabel(r.status)}{r.hasDetail ? <span className="err-toggle"> 查看</span> : null}</span>
+              <span className={cls} style={{ textAlign: "right" }}>{statusLabel(r.status)}{r.hasDetail ? <span className="err-toggle"> View</span> : null}</span>
               <span className={`lat ttft ${slow ? "slow" : ""}`}>{r.ttftMs || r.latencyMs || "—"}<span className="dim">ms</span></span>
-              <span className={`lat duration ${slow ? "slow" : ""}`}>{r.durationMs > 0 ? <>{r.durationMs}<span className="dim">ms</span></> : <span className="running">进行中</span>}</span>
+              <span className={`lat duration ${slow ? "slow" : ""}`}>{r.durationMs > 0 ? <>{r.durationMs}<span className="dim">ms</span></> : <span className="running">In Progress</span>}</span>
               <span className="tokens">{tokenText(r.tokensIn)}</span>
               <span className="tokens">{tokenText(r.tokensOut)}</span>
               <span className="tokens cache-token">{tokenText(r.cacheReadTokens)}</span>
@@ -280,19 +280,19 @@ export function LogStream({ initial, mode = "user", users = [] }: { initial: Log
         <div className="modal-backdrop" onClick={() => setSelectedError(null)}>
           <div className="modal log-error-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>{selectedError.errorMsg ? "错误详情" : "请求详情"}</h2>
+              <h2>{selectedError.errorMsg ? "Error Details" : "Request Details"}</h2>
               <button className="modal-close" type="button" onClick={() => setSelectedError(null)}>×</button>
             </div>
             <div className="modal-body">
               <div className="error-meta mono">
-                <span>请求ID: {selectedError.requestId || "—"}</span>
-                <span>状态: {statusLabel(selectedError.status)}</span>
-                <span>模型: {displayModel(selectedError, isAdminMode)}</span>
+                <span>Request ID: {selectedError.requestId || "—"}</span>
+                <span>Status: {statusLabel(selectedError.status)}</span>
+                <span>Model: {displayModel(selectedError, isAdminMode)}</span>
               </div>
-              <pre className="error-detail mono">{detailLoading ? "加载中..." : errorText(selectedError)}</pre>
+              <pre className="error-detail mono">{detailLoading ? "Loading..." : errorText(selectedError)}</pre>
             </div>
             <div className="modal-foot">
-              <button className="btn" type="button" onClick={() => setSelectedError(null)}>关闭</button>
+              <button className="btn" type="button" onClick={() => setSelectedError(null)}>Close</button>
             </div>
           </div>
         </div>
@@ -300,10 +300,10 @@ export function LogStream({ initial, mode = "user", users = [] }: { initial: Log
 
       <div className="page-actions" style={{ marginTop: 16 }}>
         <button className="btn ghost" onClick={() => setPaused(p => !p)}>
-          {paused ? "继续" : "暂停"}
+          {paused ? "Resume" : "Pause"}
         </button>
         <button className="btn" onClick={() => { setRows([]); setNewIds(new Set()); }}>
-          清空
+          Clear
         </button>
       </div>
     </>

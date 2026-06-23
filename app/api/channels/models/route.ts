@@ -54,17 +54,17 @@ export async function POST(req: NextRequest) {
         return (await pgDb.select().from(pgSchema.channels).where(eq(pgSchema.channels.id, body.id)).limit(1))[0];
       })()
       : db.select().from(schema.channels).where(eq(schema.channels.id, body.id)).get();
-    if (!channel) return NextResponse.json({ error: "未找到渠道" }, { status: 404 });
+    if (!channel) return NextResponse.json({ error: "Channel not found" }, { status: 404 });
     type = type ?? channel.type as Provider;
     baseUrl = baseUrl || channel.baseUrl;
     apiKey = apiKey || channel.apiKey;
   }
 
   if (type !== "claude" && type !== "openai") {
-    return NextResponse.json({ error: "请选择服务商" }, { status: 400 });
+    return NextResponse.json({ error: "Please select a provider" }, { status: 400 });
   }
-  if (!baseUrl) return NextResponse.json({ error: "请输入基础地址" }, { status: 400 });
-  if (!apiKey) return NextResponse.json({ error: "请输入 API 密钥" }, { status: 400 });
+  if (!baseUrl) return NextResponse.json({ error: "Please enter a base URL" }, { status: 400 });
+  if (!apiKey) return NextResponse.json({ error: "Please enter an API key" }, { status: 400 });
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15_000);
@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ models });
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e);
-    return NextResponse.json({ error: msg.includes("abort") ? "请求超时" : msg.slice(0, 120) }, { status: 502 });
+    return NextResponse.json({ error: msg.includes("abort") ? "Request timed out" : msg.slice(0, 120) }, { status: 502 });
   } finally {
     clearTimeout(timer);
   }

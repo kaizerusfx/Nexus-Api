@@ -25,25 +25,25 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   return (
     <div className="container data-container">
       <PageHead
-        title="管理总览"
+        title="Admin Overview"
         sub={
           <>
-            <span>全局流量概览</span>
+            <span>Global Traffic Overview</span>
             <span className="sep">/</span>
-            <span className="mono dim">最近 24 小时</span>
+            <span className="mono dim">Last 24 hours</span>
           </>
         }
       />
       <RangeForm action="/admin/dashboard" from={toShanghaiDateTimeLocal(customFrom)} to={toShanghaiDateTimeLocal(customTo)} />
 
       <div className="stat-strip">
-        <Stat label="请求量" value={fmtNum(stats.requests24h)} extra={`较前一区间 ${signed(stats.requestsDelta)}%`} />
-        <Stat label="进行中" value={fmtNum(stats.activeConversations)} extra="当前未完成请求" />
-        <Stat label="成功率" value={`${stats.successRate.toFixed(1)}%`} extra="2xx / 总请求" />
-        <Stat label="P50 延迟" value={`${stats.p50}ms`} extra="成功请求中位数" />
-        <Stat label="Token" value={fmtTokenValue(stats.tokensIn + stats.tokensOut + stats.cacheReadTokens + stats.cacheCreationTokens)} extra={`输入 ${fmtTokenValue(stats.tokensIn)} · 输出 ${fmtTokenValue(stats.tokensOut)}`} />
-        <Stat label="缓存命中率" value={`${stats.cacheHit.toFixed(1)}%`} extra={`命中 ${fmtTokenValue(stats.cacheReadTokens)} · 创建 ${fmtTokenValue(stats.cacheCreationTokens)}`} />
-        <Stat label="费用" value={`$${stats.cost.toFixed(2)}`} extra="按模型定价计算" />
+        <Stat label="Requests" value={fmtNum(stats.requests24h)} extra={`vs previous period ${signed(stats.requestsDelta)}%`} />
+        <Stat label="In Progress" value={fmtNum(stats.activeConversations)} extra="Currently active requests" />
+        <Stat label="Success Rate" value={`${stats.successRate.toFixed(1)}%`} extra="2xx / Total requests" />
+        <Stat label="P50 Latency" value={`${stats.p50}ms`} extra="Median of successful requests" />
+        <Stat label="Tokens" value={fmtTokenValue(stats.tokensIn + stats.tokensOut + stats.cacheReadTokens + stats.cacheCreationTokens)} extra={`Input ${fmtTokenValue(stats.tokensIn)} · Output ${fmtTokenValue(stats.tokensOut)}`} />
+        <Stat label="Cache Hit Rate" value={`${stats.cacheHit.toFixed(1)}%`} extra={`Hit ${fmtTokenValue(stats.cacheReadTokens)} · Create ${fmtTokenValue(stats.cacheCreationTokens)}`} />
+        <Stat label="Cost" value={`$${stats.cost.toFixed(2)}`} extra="Based on model pricing" />
       </div>
 
       <ThroughputChart series={stats.throughputSeries} />
@@ -51,7 +51,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       <UserTokenTrendChart users={stats.userTokenUsers} data={stats.userTokenSeries} />
 
       <section className="section perf-section">
-        <div className="section-head-inline"><h2>全局性能</h2><span className="mono dim">TTFT / Duration</span></div>
+        <div className="section-head-inline"><h2>Global Performance</h2><span className="mono dim">TTFT / Duration</span></div>
         <div className="perf-grid">
           <Perf label="QPS" value={stats.globalPerf.qps} digits={3} />
           <Perf label="TPS" value={stats.globalPerf.tps} digits={1} />
@@ -63,17 +63,17 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       </section>
 
       <section className="section" style={{ marginTop: 32 }}>
-        <div className="section-head-inline"><h2>渠道流量</h2><span className="mono dim">按请求量占比</span></div>
+        <div className="section-head-inline"><h2>Channel Traffic</h2><span className="mono dim">By request share</span></div>
         <ChannelTrafficChart data={stats.trafficByChannel} />
       </section>
 
       <section className="section" style={{ marginTop: 32 }}>
-        <h2>用户消耗榜</h2>
+        <h2>Top Users</h2>
         <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>用户</th><th>用户名</th><th>请求</th><th>Token</th><th>费用</th><th>最后使用</th></tr></thead>
+          <thead><tr><th>User</th><th>Username</th><th>Requests</th><th>Tokens</th><th>Cost</th><th>Last Used</th></tr></thead>
           <tbody>
-            {stats.topUsers.length === 0 && <tr><td colSpan={6} className="empty">暂无用户使用数据</td></tr>}
+            {stats.topUsers.length === 0 && <tr><td colSpan={6} className="empty">No user usage data</td></tr>}
             {stats.topUsers.map(u => <tr key={u.id}><td>{u.name}</td><td className="mono dim">{u.username}</td><td className="mono">{u.requests.toLocaleString()}</td><td className="mono">{fmtTokenValue(u.totalTokens / 1_000_000)}</td><td className="mono">${u.cost.toFixed(4)}</td><td className="mono dim">{u.last ? formatShanghaiDateTime(u.last) : "—"}</td></tr>)}
           </tbody>
         </table>
@@ -81,13 +81,13 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       </section>
 
       <section className="section" style={{ marginTop: 32 }}>
-        <h2>模型消耗排行</h2>
+        <h2>Model Usage Rankings</h2>
         <ModelUsageBarChart rows={stats.modelStats} />
         <div className="table-wrap">
         <table className="table model-stats-table">
-          <thead><tr><th>模型</th><th>服务商</th><th>请求</th><th>Token</th><th>输入</th><th>输出</th><th>费用</th></tr></thead>
+          <thead><tr><th>Model</th><th>Provider</th><th>Requests</th><th>Tokens</th><th>Input</th><th>Output</th><th>Cost</th></tr></thead>
           <tbody>
-            {stats.modelStats.length === 0 && <tr><td colSpan={7} className="empty">暂无模型使用数据</td></tr>}
+            {stats.modelStats.length === 0 && <tr><td colSpan={7} className="empty">No model usage data</td></tr>}
             {stats.modelStats.map(m => <tr key={`${m.provider}:${m.model}`}><td className="mono">{m.model}</td><td><span className={`type-pill ${m.provider}`}>{m.provider}</span></td><td className="mono">{m.requests.toLocaleString()}</td><td className="mono">{fmtTokenValue(m.totalTokens / 1_000_000)}</td><td className="mono dim">{fmtTokenValue(m.tokensIn / 1_000_000)}</td><td className="mono dim">{fmtTokenValue(m.tokensOut / 1_000_000)}</td><td className="mono">${m.cost.toFixed(4)}</td></tr>)}
           </tbody>
         </table>
@@ -103,7 +103,7 @@ function Stat({ label, value, extra }: { label: string; value: string; extra?: s
 
 function Perf({ label, value, unit, digits = 0 }: { label: string; value: number; unit?: string; digits?: number }) {
   const text = digits > 0 ? value.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "") : Math.round(value).toLocaleString();
-  return <div className="perf-card"><div className="label">{label}</div><div className="value">{text}{unit && <span>{unit}</span>}</div><div className="hint">global</div></div>;
+  return <div className="perf-card"><div className="label">{label}</div><div className="value">{text}{unit && <span>{unit}</span>}</div><div className="hint">Global</div></div>;
 }
 
 function signed(n: number) {

@@ -5,8 +5,8 @@ import type { AppSettings } from "@/lib/settings";
 type Mail = { to: string; subject: string; text: string; html?: string };
 
 export async function sendMail(settings: AppSettings, mail: Mail) {
-  if (!settings.smtpEnabled) throw new Error("SMTP 未启用");
-  if (!settings.smtpHost || !settings.smtpFromEmail) throw new Error("SMTP 配置不完整");
+  if (!settings.smtpEnabled) throw new Error("SMTP not enabled");
+  if (!settings.smtpHost || !settings.smtpFromEmail) throw new Error("SMTP configuration incomplete");
   const socket = await connect(settings);
   const client = new SmtpClient(socket);
   try {
@@ -95,7 +95,7 @@ class SmtpClient {
           else resolve(text);
         } else if (Date.now() - started > 15000) {
           clearInterval(timer);
-          reject(new Error("SMTP 响应超时"));
+          reject(new Error("SMTP response timed out"));
         }
       }, 20);
     });

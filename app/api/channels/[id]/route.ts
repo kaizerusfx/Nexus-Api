@@ -12,7 +12,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     if (usePostgres()) {
       const { pgDb, pgSchema } = await import("@/lib/db/pg");
       const row = (await pgDb.select().from(pgSchema.channels).where(eq(pgSchema.channels.id, id)).limit(1))[0];
-      if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+      if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
       const update: Partial<typeof pgSchema.channels.$inferInsert> = {};
       if (typeof body.weight === "number") update.weight = body.weight;
       if (typeof body.maxConcurrency === "number") update.maxConcurrency = Math.max(0, body.maxConcurrency);
@@ -24,7 +24,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
       if (typeof body.name === "string" && body.name.trim()) update.name = body.name.trim();
       if (body.type === "claude" || body.type === "openai") update.type = body.type;
       if (typeof body.apiKey === "string" && body.apiKey.length > 0) update.apiKey = body.apiKey;
-      if (Object.keys(update).length === 0) return NextResponse.json({ error: "无更新字段" }, { status: 400 });
+      if (Object.keys(update).length === 0) return NextResponse.json({ error: "No fields to update" }, { status: 400 });
       await pgDb.update(pgSchema.channels).set(update).where(eq(pgSchema.channels.id, id));
       if (update.type && update.type !== row.type) {
         const models: string[] = Array.isArray(update.models) ? update.models : row.models;
@@ -35,11 +35,11 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
             .where(and(eq(pgSchema.modelCatalog.provider, row.type), inArray(pgSchema.modelCatalog.model, scopedModels)));
         }
       }
-      await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `更新渠道 ${row.name}`, actor: actor.username });
+      await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `Updated channel ${row.name}`, actor: actor.username });
       return NextResponse.json({ ok: true });
     }
     const row = db.select().from(schema.channels).where(eq(schema.channels.id, id)).get();
-    if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     const update: Partial<typeof schema.channels.$inferInsert> = {};
     if (typeof body.weight === "number") update.weight = body.weight;
@@ -54,7 +54,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     if (typeof body.apiKey === "string" && body.apiKey.length > 0) update.apiKey = body.apiKey;
 
     if (Object.keys(update).length === 0) {
-      return NextResponse.json({ error: "无更新字段" }, { status: 400 });
+      return NextResponse.json({ error: "No fields to update" }, { status: 400 });
     }
     db.update(schema.channels).set(update).where(eq(schema.channels.id, id)).run();
     if (update.type && update.type !== row.type) {
@@ -69,7 +69,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     }
     db.insert(schema.activities).values({
       ts: Date.now(),
-      event: `更新渠道 ${row.name}`,
+      event: `Updated channel ${row.name}`,
       actor: actor.username,
     }).run();
     return NextResponse.json({ ok: true });
@@ -85,17 +85,17 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
   if (usePostgres()) {
     const { pgDb, pgSchema } = await import("@/lib/db/pg");
     const row = (await pgDb.select().from(pgSchema.channels).where(eq(pgSchema.channels.id, id)).limit(1))[0];
-    if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+    if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     await pgDb.delete(pgSchema.channels).where(eq(pgSchema.channels.id, id));
-    await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `删除渠道 ${row.name}`, actor: actor.username });
+    await pgDb.insert(pgSchema.activities).values({ ts: Date.now(), event: `Deleted channel ${row.name}`, actor: actor.username });
     return NextResponse.json({ ok: true });
   }
   const row = db.select().from(schema.channels).where(eq(schema.channels.id, id)).get();
-  if (!row) return NextResponse.json({ error: "未找到" }, { status: 404 });
+  if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
   db.delete(schema.channels).where(eq(schema.channels.id, id)).run();
   db.insert(schema.activities).values({
     ts: Date.now(),
-    event: `删除渠道 ${row.name}`,
+    event: `Deleted channel ${row.name}`,
     actor: actor.username,
   }).run();
   return NextResponse.json({ ok: true });

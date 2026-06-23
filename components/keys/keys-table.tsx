@@ -125,11 +125,11 @@ export function KeysTable({ mode = "user" }: { mode?: "user" | "admin" }) {
       body: JSON.stringify({ status: next }),
     });
     if (r.ok) {
-      toast(`已${next === "active" ? "启用" : "停用"} ${k.name}`);
+      toast(`${k.name} ${next === "active" ? "Enabled" : "Disabled"}`);
       load();
     } else {
       const e = await r.json();
-      toast(e.error || "操作失败");
+      toast(e.error || "Operation failed");
     }
   }
 
@@ -203,7 +203,7 @@ export function KeysTable({ mode = "user" }: { mode?: "user" | "admin" }) {
               <p className="confirm-sub">删除后使用该密钥的请求会立即鉴权失败。</p>
             </div>
             <div className="modal-foot">
-              <button className="btn ghost" onClick={() => setDeleteTarget(null)}>取消</button>
+              <button className="btn ghost" onClick={() => setDeleteTarget(null)}>Cancel</button>
               <button className="btn danger" onClick={() => doDelete(deleteTarget)}>删除</button>
             </div>
           </div>
@@ -242,21 +242,21 @@ export function KeysTable({ mode = "user" }: { mode?: "user" | "admin" }) {
           <Select
             value={selectedUserId}
             onChange={setSelectedUserId}
-            options={[{ value: "all", label: "全部用户" }, ...users.map(u => ({ value: u.id, label: `${u.displayName} (${u.username})` }))]}
+            options={[{ value: "all", label: "All Users" }, ...users.map(u => ({ value: u.id, label: `${u.displayName} (${u.username})` }))]}
           />
         )}
         <div className="chips">
           <button className={`chip ${filter === "all" ? "active" : ""}`} onClick={() => setFilter("all")}>
-            全部
+            All
           </button>
           <button className={`chip ${filter === "active" ? "active" : ""}`} onClick={() => setFilter("active")}>
-            活跃
+            Active
           </button>
           <button className={`chip ${filter === "disabled" ? "active" : ""}`} onClick={() => setFilter("disabled")}>
-            已停用
+            Disabled
           </button>
           <button className={`chip ${filter === "exceeded" ? "active" : ""}`} onClick={() => setFilter("exceeded")}>
-            配额超限
+            Exceeded
           </button>
         </div>
         <span className="spacer" />
@@ -267,21 +267,21 @@ export function KeysTable({ mode = "user" }: { mode?: "user" | "admin" }) {
       <table className="table">
         <thead>
           <tr>
-            {sortHeader("name", "名称")}
-            {sortHeader("prefix", "密钥")}
-            {mode === "admin" && sortHeader("user", "用户")}
-            {sortHeader("createdAt", "创建时间")}
-            {sortHeader("lastUsedAt", "最后使用")}
-            {sortHeader("channelScope", "渠道范围")}
-            {sortHeader("used", "用量")}
-            {sortHeader("status", "状态")}
-            <th className="right">操作</th>
+            {sortHeader("name", "Name")}
+            {sortHeader("prefix", "Key")}
+            {mode === "admin" && sortHeader("user", "User")}
+            {sortHeader("createdAt", "Created")}
+            {sortHeader("lastUsedAt", "Last Used")}
+            {sortHeader("channelScope", "Scope")}
+            {sortHeader("used", "Usage")}
+            {sortHeader("status", "Status")}
+            <th className="right">Actions</th>
           </tr>
         </thead>
         <tbody>
           {loading && <tr><td colSpan={mode === "admin" ? 9 : 8} className="empty"><span className="loading-spinner" aria-label="加载中" /></td></tr>}
           {!loading && keys.length === 0 && (
-            <tr><td colSpan={mode === "admin" ? 9 : 8} className="empty">无匹配密钥 <span className="mono">// no results</span></td></tr>
+            <tr><td colSpan={mode === "admin" ? 9 : 8} className="empty">No matching keys <span className="mono">// no results</span></td></tr>
           )}
           {sortedRows.map(k => {
             const pct = quotaPct(k.used, k.quota);
@@ -312,7 +312,7 @@ export function KeysTable({ mode = "user" }: { mode?: "user" | "admin" }) {
                     value={k.channelScope ?? "all"}
                     onChange={v => updateScope(k, v)}
                     options={[
-                      { value: "all", label: "全部" },
+                      { value: "all", label: "All" },
                       { value: "claude", label: "Claude" },
                       { value: "openai", label: "OpenAI" },
                     ]}
@@ -330,15 +330,15 @@ export function KeysTable({ mode = "user" }: { mode?: "user" | "admin" }) {
                 </td>
                 <td>
                   {k.status === "active"
-                    ? <span className="status ok"><span className="dot ok" /><span className="label">活跃</span></span>
-                    : <span className="status"><span className="dot off" /><span className="label dim">已停用</span></span>}
+                    ? <span className="status ok"><span className="dot ok" /><span className="label">Active</span></span>
+                    : <span className="status"><span className="dot off" /><span className="label dim">Disabled</span></span>}
                 </td>
                 <td className="right nowrap">
-                  <button className="btn sm ghost" onClick={() => openCcSwitchImport(k)}>导入 CCS</button>
+                  <button className="btn sm ghost" onClick={() => openCcSwitchImport(k)}>CCS Import</button>
                   <button className="btn sm ghost" onClick={() => toggle(k)}>
-                    {k.status === "active" ? "停用" : "启用"}
+                    {k.status === "active" ? "Disable" : "Enable"}
                   </button>
-                  <button className="btn sm ghost danger" onClick={() => setDeleteTarget(k)}>删除</button>
+                  <button className="btn sm ghost danger" onClick={() => setDeleteTarget(k)}>Delete</button>
                 </td>
               </tr>
             );

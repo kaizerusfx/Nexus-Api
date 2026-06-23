@@ -40,7 +40,7 @@ export function UserTokenTrendChart({ users, data }: { users: UserLine[]; data: 
   return (
     <section className="section user-token-trend-section">
       <div className="section-head-inline">
-        <h2>用户 Token 趋势</h2>
+        <h2>User Token Trend</h2>
         <span className="mono dim">{users.length || 0} users with usage</span>
       </div>
       <div className="throughput-chart">
@@ -59,7 +59,7 @@ export function UserTokenTrendChart({ users, data }: { users: UserLine[]; data: 
             ))}
           </LineChart>
         </ResponsiveContainer>
-        {!hasData && <div className="throughput-empty mono">当前时间范围暂无用户 Token 数据</div>}
+        {!hasData && <div className="throughput-empty mono">No user token data for this period</div>}
       </div>
       {users.length > 0 && (
         <div className="user-token-legend">

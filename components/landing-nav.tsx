@@ -8,7 +8,7 @@ import { SiteLogo } from "./site-logo";
 export async function LandingNav() {
   const [user, settings] = await Promise.all([getCurrentUser(), getSettingsAsync()]);
   const primaryHref = user ? "/dashboard" : "/register";
-  const primaryLabel = user ? "进入控制台" : "申请接入";
+  const primaryLabel = user ? "Console" : "Get Access";
   const announcement = announcementFromSettings(settings);
 
   return (
@@ -18,14 +18,14 @@ export async function LandingNav() {
           <SiteLogo logoUrl={settings.siteLogoUrl} alt={settings.siteName} className="landing-logo" />
           <span>{settings.siteName}</span>
         </Link>
-        <nav className="landing-links" aria-label="首页导航">
-          <Link href="/#routing">接入</Link>
-          <Link href="/model-square">模型</Link>
-          <Link href="/#control">体验</Link>
-          <Link href="/docs">文档</Link>
+        <nav className="landing-links" aria-label="Navigation">
+          <Link href="/#routing">Integration</Link>
+          <Link href="/model-square">Models</Link>
+          <Link href="/#control">Features</Link>
+          <Link href="/docs">Docs</Link>
         </nav>
         <div className="landing-actions">
-          {!user && <Link className="btn ghost" href="/login">登录</Link>}
+          {!user && <Link className="btn ghost" href="/login">Sign In</Link>}
           <Link className="btn primary" href={primaryHref}>{primaryLabel}</Link>
         </div>
       </header>

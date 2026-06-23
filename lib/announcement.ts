@@ -10,7 +10,7 @@ export type Announcement = {
 export function announcementFromSettings(settings: Pick<AppSettings, "announcementEnabled" | "announcementMode" | "announcementTitle" | "announcementHtml">): Announcement | null {
   const html = sanitizeAnnouncementHtml(settings.announcementHtml).trim();
   if (!settings.announcementEnabled || !html) return null;
-  const title = settings.announcementTitle.trim() || "公告";
+  const title = settings.announcementTitle.trim() || "Announcement";
   return {
     id: hashText(`${settings.announcementMode}:${title}:${html}`),
     mode: settings.announcementMode,

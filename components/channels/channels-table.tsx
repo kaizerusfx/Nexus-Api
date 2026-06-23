@@ -84,13 +84,13 @@ export function ChannelsTable() {
     try {
       const r = await fetch("/api/channels/test-all", { method: "POST" });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) { toast(data.error || "测试失败"); return; }
+      if (!r.ok) { toast(data.error || "Test failed"); return; }
       const { tested, summary } = data;
       const ms = Date.now() - t0;
       if (tested === 0) {
-        toast("没有启用的渠道可测试");
+        toast("No enabled channels to test");
       } else {
-        toast(`已测试 ${tested} 个 · ${summary.reached} 可达 / ${summary.failed} 失败 · 平均 ${summary.avgLatencyMs}ms · 耗时 ${ms}ms`);
+        toast(`Tested ${tested} · ${summary.reached} reachable / ${summary.failed} failed · avg ${summary.avgLatencyMs}ms · took ${ms}ms`);
       }
       load();
     } finally {
@@ -101,12 +101,12 @@ export function ChannelsTable() {
   async function doDelete(c: Channel) {
     const r = await fetch(`/api/channels/${c.id}`, { method: "DELETE" });
     if (r.ok) {
-      toast(`已删除渠道 ${c.name}`);
+      toast(`Deleted channel ${c.name}`);
       setDeleteTarget(null);
       load();
     } else {
       const e = await r.json().catch(() => ({}));
-      toast(e.error || "删除失败");
+      toast(e.error || "Delete failed");
     }
   }
 
@@ -114,9 +114,9 @@ export function ChannelsTable() {
     const r = await fetch(`/api/channels/${c.id}/test`, { method: "POST" });
     const data = await r.json().catch(() => ({}));
     if (data.reachable) {
-      toast(`已向 ${c.name} 发送测试请求 · ${data.latencyMs}ms`);
+      toast(`Test request sent to ${c.name} · ${data.latencyMs}ms`);
     } else {
-      toast(`${c.name} · ${data.error || "失败"}`);
+      toast(`${c.name} · ${data.error || "Failed"}`);
     }
   }
 
@@ -133,7 +133,7 @@ export function ChannelsTable() {
       body: JSON.stringify({ enabled: !c.enabled }),
     });
     if (r.ok) {
-      toast(c.enabled ? `已停用 ${c.name}` : `已启用 ${c.name}`);
+      toast(c.enabled ? `Disabled ${c.name}` : `Enabled ${c.name}`);
       load();
     }
   }
@@ -142,17 +142,17 @@ export function ChannelsTable() {
     <>
       <div className="page-actions">
         <button className="btn" onClick={testAll} disabled={testing}>
-          {testing ? "测试中…" : "全部测试"}
+          {testing ? "Testing…" : "Test All"}
         </button>
         <button className="btn primary" onClick={() => setTarget("add")}>
-          + 添加渠道 <span className="mono kbd">N</span>
+          + Add Channel <span className="mono kbd">N</span>
         </button>
       </div>
       <div className="list-toolbar">
-        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索名称 / 地址 / 模型" />
-        <Select value={typeFilter} onChange={setTypeFilter} options={[{ value: "all", label: "全部服务商" }, { value: "claude", label: "Claude" }, { value: "openai", label: "OpenAI" }]} />
-        <Select value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "全部状态" }, { value: "ok", label: "正常" }, { value: "warn", label: "限流" }, { value: "err", label: "降级" }]} />
-        <Select value={enabledFilter} onChange={setEnabledFilter} options={[{ value: "all", label: "全部启用状态" }, { value: "enabled", label: "已启用" }, { value: "disabled", label: "已停用" }]} />
+        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name / URL / model" />
+        <Select value={typeFilter} onChange={setTypeFilter} options={[{ value: "all", label: "All Providers" }, { value: "claude", label: "Claude" }, { value: "openai", label: "OpenAI" }]} />
+        <Select value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All Status" }, { value: "ok", label: "正常" }, { value: "warn", label: "限流" }, { value: "err", label: "降级" }]} />
+        <Select value={enabledFilter} onChange={setEnabledFilter} options={[{ value: "all", label: "All Enabled" }, { value: "enabled", label: "已启用" }, { value: "disabled", label: "已停用" }]} />
         <span className="spacer" />
         <span className="mono dim">{loading ? <span className="loading-spinner" aria-label="加载中" /> : `${total} channels`}</span>
       </div>
@@ -163,16 +163,16 @@ export function ChannelsTable() {
         <div className="modal-backdrop" onClick={() => setDeleteTarget(null)}>
           <div className="modal confirm-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>删除渠道</h2>
-              <button className="modal-close" onClick={() => setDeleteTarget(null)} aria-label="关闭">×</button>
+              <h2>Delete Channel</h2>
+              <button className="modal-close" onClick={() => setDeleteTarget(null)} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
-              <p className="confirm-text">确认删除渠道 <span className="mono">{deleteTarget.name}</span>？</p>
-              <p className="confirm-sub">删除后该渠道不再参与转发和健康检查。</p>
+              <p className="confirm-text">Delete channel <span className="mono">{deleteTarget.name}</span>?</p>
+              <p className="confirm-sub">The channel will no longer route requests or participate in health checks.</p>
             </div>
             <div className="modal-foot">
-              <button className="btn ghost" onClick={() => setDeleteTarget(null)}>取消</button>
-              <button className="btn danger" onClick={() => doDelete(deleteTarget)}>删除</button>
+              <button className="btn ghost" onClick={() => setDeleteTarget(null)}>Cancel</button>
+              <button className="btn danger" onClick={() => doDelete(deleteTarget)}>Delete</button>
             </div>
           </div>
         </div>
@@ -182,17 +182,17 @@ export function ChannelsTable() {
         <div className="modal-backdrop" onClick={() => setHistoryTarget(null)}>
           <div className="modal channel-history-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>测试历史 · {historyTarget.name}</h2>
-              <button className="modal-close" onClick={() => setHistoryTarget(null)} aria-label="关闭">×</button>
+              <h2>Test History · {historyTarget.name}</h2>
+              <button className="modal-close" onClick={() => setHistoryTarget(null)} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
-              {historyRows.length === 0 && <div className="empty">暂无测试记录</div>}
+              {historyRows.length === 0 && <div className="empty">No test records</div>}
               {historyRows.length > 0 && (
                 <div className="channel-history-list mono">
                   {historyRows.map(row => (
                     <div className="channel-history-row" key={row.id}>
                       <span>{formatShanghaiDateTime(row.ts)}</span>
-                      <span className={row.ok ? "ok" : "err"}>{row.ok ? "成功" : "失败"}</span>
+                      <span className={row.ok ? "ok" : "err"}>{row.ok ? "Success" : "Failed"}</span>
                       <span>{row.latencyMs || "—"}ms</span>
                       <span title={row.errorMsg ?? ""}>{row.errorMsg ? row.errorMsg.slice(0, 80) : "—"}</span>
                     </div>
@@ -201,7 +201,7 @@ export function ChannelsTable() {
               )}
             </div>
             <div className="modal-foot">
-              <button className="btn" onClick={() => setHistoryTarget(null)}>关闭</button>
+              <button className="btn" onClick={() => setHistoryTarget(null)}>Close</button>
             </div>
           </div>
         </div>
@@ -211,23 +211,23 @@ export function ChannelsTable() {
       <table className="table">
         <thead>
           <tr>
-            {sortHeader("name", "名称")}
-            {sortHeader("type", "服务商")}
-            {sortHeader("baseUrl", "基础地址", "channel-base-col")}
-            {sortHeader("models", "模型", "channel-models-col")}
-            {sortHeader("weight", "权重")}
-            {sortHeader("maxConcurrency", "并发")}
-            {sortHeader("monitorIntervalSec", "监控")}
-            {sortHeader("testModel", "测试模型", "channel-test-model-col")}
-            {sortHeader("status", "状态")}
-            {sortHeader("enabled", "启用")}
-            <th className="right channel-actions-col">操作</th>
+            {sortHeader("name", "Name")}
+            {sortHeader("type", "Provider")}
+            {sortHeader("baseUrl", "Base URL", "channel-base-col")}
+            {sortHeader("models", "Models", "channel-models-col")}
+            {sortHeader("weight", "Weight")}
+            {sortHeader("maxConcurrency", "Concurrency")}
+            {sortHeader("monitorIntervalSec", "Monitor")}
+            {sortHeader("testModel", "Test Model", "channel-test-model-col")}
+            {sortHeader("status", "Status")}
+            {sortHeader("enabled", "Enabled")}
+            <th className="right channel-actions-col">Actions</th>
           </tr>
         </thead>
         <tbody>
           {loading && <tr><td colSpan={11} className="empty"><span className="loading-spinner" aria-label="加载中" /></td></tr>}
           {!loading && channels.length === 0 && (
-            <tr><td colSpan={11} className="empty">暂无渠道</td></tr>
+            <tr><td colSpan={11} className="empty">No channels</td></tr>
           )}
           {sortedRows.map(c => (
               <tr key={c.id}>
@@ -238,35 +238,35 @@ export function ChannelsTable() {
                   <div className="models">
                     {c.models.slice(0, 2).map(m => <span className="model" key={m}>{m}</span>)}
                     {c.models.length > 2 && <span className="model dim">+{c.models.length - 2}</span>}
-                    {!c.models.length && <span className="dim mono" style={{ fontSize: 11 }}>未配置</span>}
+                    {!c.models.length && <span className="dim mono" style={{ fontSize: 11 }}>Not configured</span>}
                   </div>
                 </td>
                 <td className="mono">{c.weight}</td>
-                <td className="mono">{c.maxConcurrency > 0 ? c.maxConcurrency : "不限"}</td>
-                <td className="mono">{c.monitorIntervalSec > 0 ? `${c.monitorIntervalSec}s` : "关闭"}</td>
-                <td className="mono dim channel-test-model-cell">{c.testModel || "自动"}</td>
+                <td className="mono">{c.maxConcurrency > 0 ? c.maxConcurrency : "Unlimited"}</td>
+                <td className="mono">{c.monitorIntervalSec > 0 ? `${c.monitorIntervalSec}s` : "Off"}</td>
+                <td className="mono dim channel-test-model-cell">{c.testModel || "Auto"}</td>
                 <td>
                   {c.status === "ok"
-                    ? <span className="status ok"><span className="dot ok" /><span className="label">正常</span></span>
+                    ? <span className="status ok"><span className="dot ok" /><span className="label">Healthy</span></span>
                     : c.status === "warn"
-                    ? <span className="status warn"><span className="dot warn" /><span className="label">限流</span></span>
-                    : <span className="status err"><span className="dot err" /><span className="label">降级</span></span>}
+                    ? <span className="status warn"><span className="dot warn" /><span className="label">Throttled</span></span>
+                    : <span className="status err"><span className="dot err" /><span className="label">Degraded</span></span>}
                 </td>
                 <td className="nowrap">
                   <span
                     className={`toggle-label ${c.enabled ? "on" : "off"}`}
                     onClick={() => toggle(c)}
-                    title={c.enabled ? "点击停用" : "点击启用"}
+                    title={c.enabled ? "Click to disable" : "Click to enable"}
                   >
                     <span className="dot" />
-                    {c.enabled ? "已启用" : "已停用"}
+                    {c.enabled ? "Enabled" : "Disabled"}
                   </span>
                 </td>
                 <td className="right nowrap">
-                  <button className="btn sm ghost" onClick={() => test(c)}>测试</button>
-                  <button className="btn sm ghost" onClick={() => openHistory(c)}>历史</button>
-                  <button className="btn sm ghost" onClick={() => setTarget({ kind: "edit", channel: c })}>编辑</button>
-                  <button className="btn sm ghost danger" onClick={() => setDeleteTarget(c)}>删除</button>
+                  <button className="btn sm ghost" onClick={() => test(c)}>Test</button>
+                  <button className="btn sm ghost" onClick={() => openHistory(c)}>History</button>
+                  <button className="btn sm ghost" onClick={() => setTarget({ kind: "edit", channel: c })}>Edit</button>
+                  <button className="btn sm ghost danger" onClick={() => setDeleteTarget(c)}>Delete</button>
                 </td>
               </tr>
           ))}

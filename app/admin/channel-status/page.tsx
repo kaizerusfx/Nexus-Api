@@ -29,12 +29,12 @@ export default async function ChannelStatusPage({ searchParams }: { searchParams
   return (
     <div className="container data-container">
       <PageHead
-        title="状态"
+        title="Channel Status"
         sub={
           <>
-            <span>健康检查</span>
+            <span>Health Check</span>
             <span className="sep">/</span>
-            <span>{health.length} 个定时检查渠道</span>
+            <span>{health.length} monitored channels</span>
           </>
         }
       />

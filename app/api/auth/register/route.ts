@@ -18,21 +18,21 @@ export async function POST(req: NextRequest) {
   const displayName = typeof body.displayName === "string" ? body.displayName.trim() : username;
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  if (!username) return NextResponse.json({ error: "请输入用户名" }, { status: 400 });
-  if (username.length < 3) return NextResponse.json({ error: "用户名至少 3 个字符" }, { status: 400 });
-  if (!email) return NextResponse.json({ error: "请输入邮箱" }, { status: 400 });
-  if (password.length < 8) return NextResponse.json({ error: "密码至少 8 个字符" }, { status: 400 });
-  if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "邮箱格式不正确" }, { status: 400 });
+  if (!username) return NextResponse.json({ error: "Please enter a username" }, { status: 400 });
+  if (username.length < 3) return NextResponse.json({ error: "Username must be at least 3 characters" }, { status: 400 });
+  if (!email) return NextResponse.json({ error: "Please enter your email" }, { status: 400 });
+  if (password.length < 8) return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
+  if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Invalid email format" }, { status: 400 });
 
   const pg = usePostgres() ? await import("@/lib/db/pg") : null;
   const exists = pg
     ? (await pg.pgDb.select({ id: pg.pgSchema.users.id }).from(pg.pgSchema.users).where(eq(pg.pgSchema.users.username, username)).limit(1))[0]
     : db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.username, username)).get();
-  if (exists) return NextResponse.json({ error: "用户名已存在" }, { status: 409 });
+  if (exists) return NextResponse.json({ error: "Username already exists" }, { status: 409 });
   const emailExists = pg
     ? (await pg.pgDb.select({ id: pg.pgSchema.users.id }).from(pg.pgSchema.users).where(eq(pg.pgSchema.users.email, email)).limit(1))[0]
     : db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).get();
-  if (emailExists) return NextResponse.json({ error: "邮箱已被注册" }, { status: 409 });
+  if (emailExists) return NextResponse.json({ error: "Email already registered" }, { status: 409 });
   const firstUser = pg
     ? (await pg.pgDb.select({ id: pg.pgSchema.users.id }).from(pg.pgSchema.users).limit(1)).length === 0
     : db.select({ id: schema.users.id }).from(schema.users).limit(1).get() === undefined;
@@ -55,10 +55,10 @@ export async function POST(req: NextRequest) {
   };
   if (pg) {
     await pg.pgDb.insert(pg.pgSchema.users).values(user);
-    await pg.pgDb.insert(pg.pgSchema.activities).values({ ts: now, event: `注册用户 ${username}`, actor: username });
+    await pg.pgDb.insert(pg.pgSchema.activities).values({ ts: now, event: `Registered user ${username}`, actor: username });
   } else {
     db.insert(schema.users).values(user).run();
-    db.insert(schema.activities).values({ ts: now, event: `注册用户 ${username}`, actor: username }).run();
+    db.insert(schema.activities).values({ ts: now, event: `Registered user ${username}`, actor: username }).run();
   }
   await insertDefaultUserQuotaAsync(user.id, now);
   if (firstUser) {

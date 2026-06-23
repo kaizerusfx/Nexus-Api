@@ -40,12 +40,12 @@ export default async function LogsPage() {
   return (
     <div className="container data-container">
       <PageHead
-        title="请求日志"
+        title="Request Logs"
         sub={
           <>
-            <span>接收中…</span>
+            <span>Streaming…</span>
             <span className="sep">/</span>
-            <span className="mono dim">最多显示 200 条</span>
+            <span className="mono dim">Showing up to 200</span>
           </>
         }
       />

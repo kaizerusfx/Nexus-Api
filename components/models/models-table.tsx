@@ -121,7 +121,7 @@ export function ModelsTable() {
   }
 
   async function save() {
-    if (!model.trim()) { toast("请输入模型名称"); return; }
+    if (!model.trim()) { toast("Please enter a model name"); return; }
     const body = { provider, model: model.trim(), displayName, visible, enabled };
     const r = editing?.catalogId
       ? await fetch(`/api/models/${editing.catalogId}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
@@ -213,8 +213,8 @@ export function ModelsTable() {
         <div className="modal-backdrop" onClick={() => setOpen(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>{editing ? "编辑模型" : "添加模型"}</h2>
-              <button className="modal-close" onClick={() => { resetForm(); setOpen(false); }} aria-label="关闭">×</button>
+              <h2>{editing ? "Edit Model" : "Add Model"}</h2>
+              <button className="modal-close" onClick={() => { resetForm(); setOpen(false); }} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
               <div className="field-row">
@@ -224,24 +224,24 @@ export function ModelsTable() {
                 </div>
                 <div className="field">
                   <label>模型名称</label>
-                  <Select className="fill-select" editable value={model} onChange={setModel} disabled={!!editing} placeholder="选择或输入模型名称" options={modelOptions.map(m => ({ value: m, label: m }))} />
+                  <Select className="fill-select" editable value={model} onChange={setModel} disabled={!!editing} placeholder="Select or type model name" options={modelOptions.map(m => ({ value: m, label: m }))} />
                 </div>
               </div>
               <div className="field-row">
                 <div className="field">
                   <label>展示名称</label>
-                  <input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="留空则展示模型名称" />
+                  <input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Leave empty to show model ID" />
                 </div>
               </div>
               <div className="mapping-channel-picker">
-                <button type="button" className={visible ? "active" : ""} onClick={() => setVisible(v => !v)}>{visible ? "展示" : "隐藏"}</button>
-                <button type="button" className={enabled ? "active" : ""} onClick={() => setEnabled(v => !v)}>{enabled ? "启用" : "停用"}</button>
+                <button type="button" className={visible ? "active" : ""} onClick={() => setVisible(v => !v)}>{visible ? "Visible" : "Hidden"}</button>
+                <button type="button" className={enabled ? "active" : ""} onClick={() => setEnabled(v => !v)}>{enabled ? "Enabled" : "Disabled"}</button>
               </div>
-              <div className="hint">隐藏只影响模型列表；停用会拒绝调用该模型。模型映射请继续在“映射”页面维护，入站模型和上游模型都会作为独立模型出现在这里。</div>
+              <div className="hint">Hidden only affects the model list; disabled will reject calls. Manage mappings in the“映射”页面维护，入站模型和上游模型都会作为独立模型出现在这里。</div>
             </div>
             <div className="modal-foot">
-              <button className="btn ghost" onClick={() => { resetForm(); setOpen(false); }}>取消</button>
-              <button className="btn primary" onClick={save}>保存</button>
+              <button className="btn ghost" onClick={() => { resetForm(); setOpen(false); }}>Cancel</button>
+              <button className="btn primary" onClick={save}>Save</button>
             </div>
           </div>
         </div>
@@ -260,17 +260,17 @@ export function ModelsTable() {
                 onClick={() => setSelected(allSelected ? [] : rows.map(rowKey))}
               />
             </th>
-            {sortHeader("provider", "服务商")}
-            {sortHeader("id", "模型名称")}
-            {sortHeader("displayName", "展示名称")}
-            {sortHeader("visible", "是否展示")}
-            {sortHeader("enabled", "是否启用")}
-            <th className="right">操作</th>
+            {sortHeader("provider", "Provider")}
+            {sortHeader("id", "Model Name")}
+            {sortHeader("displayName", "Display Name")}
+            {sortHeader("visible", "Visible")}
+            {sortHeader("enabled", "Enabled")}
+            <th className="right">Actions</th>
           </tr>
         </thead>
         <tbody>
           {loading && <tr><td colSpan={7} className="empty"><span className="loading-spinner" aria-label="加载中" /></td></tr>}
-          {!loading && rows.length === 0 && <tr><td colSpan={7} className="empty">暂无匹配模型</td></tr>}
+          {!loading && rows.length === 0 && <tr><td colSpan={7} className="empty">No matching models</td></tr>}
           {sortedRows.map(row => (
             <tr key={`${row.provider}:${row.id}`}>
               <td>
@@ -287,11 +287,11 @@ export function ModelsTable() {
                 <ModelName row={row} sources={mappedSources.get(row.id) ?? []} />
               </td>
               <td>{row.displayName}</td>
-              <td><button className={`toggle-label ${row.visible ? "on" : "off"}`} onClick={() => toggle(row, { visible: !row.visible })}><span className="dot" />{row.visible ? "展示" : "隐藏"}</button></td>
-              <td><button className={`toggle-label ${row.enabled ? "on" : "off"}`} onClick={() => toggle(row, { enabled: !row.enabled })}><span className="dot" />{row.enabled ? "启用" : "停用"}</button></td>
+              <td><button className={`toggle-label ${row.visible ? "on" : "off"}`} onClick={() => toggle(row, { visible: !row.visible })}><span className="dot" />{row.visible ? "Visible" : "Hidden"}</button></td>
+              <td><button className={`toggle-label ${row.enabled ? "on" : "off"}`} onClick={() => toggle(row, { enabled: !row.enabled })}><span className="dot" />{row.enabled ? "Enabled" : "Disabled"}</button></td>
               <td className="right">
-                <button className="btn sm ghost" onClick={() => openEdit(row)}>编辑</button>{" "}
-                <button className="btn sm ghost" onClick={() => deleteRow(row)} disabled={!row.catalogId}>删除</button>
+                <button className="btn sm ghost" onClick={() => openEdit(row)}>Edit</button>{" "}
+                <button className="btn sm ghost" onClick={() => deleteRow(row)} disabled={!row.catalogId}>Delete</button>
               </td>
             </tr>
           ))}
@@ -314,9 +314,9 @@ function ModelName({ row, sources }: { row: ModelRow; sources: string[] }) {
         <span className="dim">{sources.join(", ")}</span>
         <span className="model-map-arrow">→</span>
         <span>{row.id}</span>
-        {!row.configured && <span className="dim"> · 自动发现</span>}
+        {!row.configured && <span className="dim"> · Auto-discovered</span>}
       </span>
     );
   }
-  return <>{row.id}{!row.configured && <span className="dim"> · 自动发现</span>}</>;
+  return <>{row.id}{!row.configured && <span className="dim"> · Auto-discovered</span>}</>;
 }

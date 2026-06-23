@@ -166,7 +166,7 @@ export function getDashboardStats(period: DashboardPeriod = "24h", opts: { userI
   for (const row of rangeRows) {
     const channelId = row.channelId ?? "missing-channel";
     const channelType = row.channelType === "claude" ? "claude" : "openai";
-    const cur = trafficMap.get(channelId) ?? { id: channelId, name: row.channelName ?? "未选择", type: channelType, n: 0 };
+    const cur = trafficMap.get(channelId) ?? { id: channelId, name: row.channelName ?? "Not selected", type: channelType, n: 0 };
     cur.n += 1;
     trafficMap.set(channelId, cur);
   }
@@ -185,7 +185,7 @@ export function getDashboardStats(period: DashboardPeriod = "24h", opts: { userI
     const userId = row.keyUserId ?? "unknown-user";
     const rowCost = costFor(row.channelType === "claude" ? "claude" : "openai", row.channelId ?? "", row.model, row.tokensIn, row.tokensOut, row.cacheReadTokens, row.cacheCreationTokens);
     const cur = keyMap.get(keyId) ?? {
-      id: keyId, name: row.keyName ?? "未认证", prefix: row.keyPrefix ?? "—", last: row.keyLastUsedAt ?? 0,
+      id: keyId, name: row.keyName ?? "Unauthenticated", prefix: row.keyPrefix ?? "—", last: row.keyLastUsedAt ?? 0,
       requests: 0, tokensIn: 0, tokensOut: 0, cacheTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0,
     };
     cur.requests += 1;
@@ -196,7 +196,7 @@ export function getDashboardStats(period: DashboardPeriod = "24h", opts: { userI
     cur.cacheTokens += row.cacheReadTokens + row.cacheCreationTokens;
     keyMap.set(keyId, cur);
     const user = userMap.get(userId) ?? {
-      id: userId, name: row.userDisplayName || row.username || "未知用户", username: row.username || "—", last: 0,
+      id: userId, name: row.userDisplayName || row.username || "Unknown user", username: row.username || "—", last: 0,
       requests: 0, tokensIn: 0, tokensOut: 0, cacheTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0, cost: 0,
     };
     user.requests += 1;
@@ -293,7 +293,7 @@ export function getDashboardStats(period: DashboardPeriod = "24h", opts: { userI
   const userTokenTotals = new Map<string, { id: string; name: string; totalTokens: number }>();
   for (const row of rangeRows) {
     const id = row.keyUserId ?? "unknown-user";
-    const name = row.userDisplayName || row.username || "未知用户";
+    const name = row.userDisplayName || row.username || "Unknown user";
     const cur = userTokenTotals.get(id) ?? { id, name, totalTokens: 0 };
     cur.totalTokens += row.tokensIn + row.tokensOut + row.cacheReadTokens + row.cacheCreationTokens;
     userTokenTotals.set(id, cur);
@@ -343,7 +343,7 @@ function cleanupStaleActiveRequests(now: number) {
   for (const row of stale) {
     const duration = Math.max(1, now - row.ts);
     db.update(schema.requestLogs)
-      .set({ status: 499, latencyMs: duration, ttftMs: duration, durationMs: duration, errorMsg: "客户端取消/连接中断：活跃请求超时清理" })
+      .set({ status: 499, latencyMs: duration, ttftMs: duration, durationMs: duration, errorMsg: "Client cancelled / connection interrupted: active request timeout cleanup" })
       .where(eq(schema.requestLogs.id, row.id))
       .run();
   }
@@ -359,7 +359,7 @@ async function cleanupStaleActiveRequestsAsync(now: number) {
   for (const row of stale) {
     const duration = Math.max(1, now - row.ts);
     await pgDb.update(pgSchema.requestLogs)
-      .set({ status: 499, latencyMs: duration, ttftMs: duration, durationMs: duration, errorMsg: "客户端取消/连接中断：活跃请求超时清理" })
+      .set({ status: 499, latencyMs: duration, ttftMs: duration, durationMs: duration, errorMsg: "Client cancelled / connection interrupted: active request timeout cleanup" })
       .where(eq(pgSchema.requestLogs.id, row.id));
   }
 }
@@ -479,10 +479,10 @@ export async function getDashboardStatsAsync(period: DashboardPeriod = "24h", op
     const keyId = row.keyId ?? "missing-key";
     const userId = row.keyUserId ?? "unknown-user";
     const rowCost = costFor(provider, row.channelId ?? "", row.model, row.tokensIn, row.tokensOut, row.cacheReadTokens, row.cacheCreationTokens);
-    const traffic = trafficMap.get(channelId) ?? { id: channelId, name: row.channelName ?? "未选择", type: provider, n: 0 };
+    const traffic = trafficMap.get(channelId) ?? { id: channelId, name: row.channelName ?? "Not selected", type: provider, n: 0 };
     traffic.n += 1;
     trafficMap.set(channelId, traffic);
-    const key = keyMap.get(keyId) ?? { id: keyId, name: row.keyName ?? "未认证", prefix: row.keyPrefix ?? "—", last: row.keyLastUsedAt ?? 0, requests: 0, tokensIn: 0, tokensOut: 0, cacheTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0 };
+    const key = keyMap.get(keyId) ?? { id: keyId, name: row.keyName ?? "Unauthenticated", prefix: row.keyPrefix ?? "—", last: row.keyLastUsedAt ?? 0, requests: 0, tokensIn: 0, tokensOut: 0, cacheTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0 };
     key.requests += 1;
     key.tokensIn += row.tokensIn;
     key.tokensOut += row.tokensOut;
@@ -490,7 +490,7 @@ export async function getDashboardStatsAsync(period: DashboardPeriod = "24h", op
     key.cacheCreationTokens += row.cacheCreationTokens;
     key.cacheTokens += row.cacheReadTokens + row.cacheCreationTokens;
     keyMap.set(keyId, key);
-    const user = userMap.get(userId) ?? { id: userId, name: row.userDisplayName || row.username || "未知用户", username: row.username || "—", last: 0, requests: 0, tokensIn: 0, tokensOut: 0, cacheTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0, cost: 0 };
+    const user = userMap.get(userId) ?? { id: userId, name: row.userDisplayName || row.username || "Unknown user", username: row.username || "—", last: 0, requests: 0, tokensIn: 0, tokensOut: 0, cacheTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0, cost: 0 };
     user.requests += 1;
     user.tokensIn += row.tokensIn;
     user.tokensOut += row.tokensOut;
@@ -518,7 +518,7 @@ export async function getDashboardStatsAsync(period: DashboardPeriod = "24h", op
   const userTokenTotals = new Map<string, { id: string; name: string; totalTokens: number }>();
   for (const row of rangeRows) {
     const id = row.keyUserId ?? "unknown-user";
-    const name = row.userDisplayName || row.username || "未知用户";
+    const name = row.userDisplayName || row.username || "Unknown user";
     const cur = userTokenTotals.get(id) ?? { id, name, totalTokens: 0 };
     cur.totalTokens += row.tokensIn + row.tokensOut + row.cacheReadTokens + row.cacheCreationTokens;
     userTokenTotals.set(id, cur);
@@ -651,11 +651,11 @@ export function getRecentLogs(limit = 200, statusFilter: string = "all", opts: {
 
   return rows.map(row => ({
     ...row,
-    keyName: row.keyName ?? "未认证",
+    keyName: row.keyName ?? "Unauthenticated",
     keyPrefix: row.keyPrefix ?? "—",
-    channelName: row.channelName ?? "未选择",
+    channelName: row.channelName ?? "Not selected",
     channelType: row.channelType ?? "openai",
-    userName: row.userName ?? row.username ?? "未知用户",
+    userName: row.userName ?? row.username ?? "Unknown user",
     username: row.username ?? "",
     cost: logCost(row.channelType ?? "openai", row.channelId, row.model, row.tokensIn, row.tokensOut, row.cacheReadTokens, row.cacheCreationTokens, priceMap) * billingMultiplier,
   })) as LogListEntry[];
@@ -716,11 +716,11 @@ export async function getRecentLogsAsync(limit = 200, statusFilter: string = "al
   const billingMultiplier = (await getSettingsAsync()).globalBillingMultiplier;
   return rows.map(row => ({
     ...row,
-    keyName: row.keyName ?? "未认证",
+    keyName: row.keyName ?? "Unauthenticated",
     keyPrefix: row.keyPrefix ?? "—",
-    channelName: row.channelName ?? "未选择",
+    channelName: row.channelName ?? "Not selected",
     channelType: row.channelType ?? "openai",
-    userName: row.userName ?? row.username ?? "未知用户",
+    userName: row.userName ?? row.username ?? "Unknown user",
     username: row.username ?? "",
     cost: logCost(row.channelType === "claude" ? "claude" : "openai", row.channelId, row.model, row.tokensIn, row.tokensOut, row.cacheReadTokens, row.cacheCreationTokens, priceMap) * billingMultiplier,
   })) as LogListEntry[];

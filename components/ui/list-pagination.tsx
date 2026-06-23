@@ -17,11 +17,11 @@ export function ListPagination({ page, pageSize, total, onPageChange }: ListPagi
     <div className="list-pagination">
       <span className="mono dim">{start}-{end} / {total}</span>
       <div className="list-pagination-actions">
-        <button className="btn sm ghost" onClick={() => onPageChange(1)} disabled={safePage <= 1}>首页</button>
-        <button className="btn sm ghost" onClick={() => onPageChange(safePage - 1)} disabled={safePage <= 1}>上一页</button>
+        <button className="btn sm ghost" onClick={() => onPageChange(1)} disabled={safePage <= 1}>First</button>
+        <button className="btn sm ghost" onClick={() => onPageChange(safePage - 1)} disabled={safePage <= 1}>Prev</button>
         <span className="mono dim">{safePage} / {totalPages}</span>
-        <button className="btn sm ghost" onClick={() => onPageChange(safePage + 1)} disabled={safePage >= totalPages}>下一页</button>
-        <button className="btn sm ghost" onClick={() => onPageChange(totalPages)} disabled={safePage >= totalPages}>末页</button>
+        <button className="btn sm ghost" onClick={() => onPageChange(safePage + 1)} disabled={safePage >= totalPages}>Next</button>
+        <button className="btn sm ghost" onClick={() => onPageChange(totalPages)} disabled={safePage >= totalPages}>Last</button>
       </div>
     </div>
   );

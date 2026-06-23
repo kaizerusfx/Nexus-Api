@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const [user, settings] = await Promise.all([getCurrentUser(), getSettingsAsync()]);
   const primaryHref = user ? "/dashboard" : "/register";
-  const primaryLabel = user ? "进入控制台" : "申请接入";
+  const primaryLabel = user ? "Console" : "Get Access";
 
   return (
     <div className="landing-page">
@@ -17,18 +17,18 @@ export default async function Home() {
       <section className="landing-hero">
         <div className="landing-hero-copy">
           <div className="landing-kicker mono">{settings.siteName} / OpenAI gateway</div>
-          <h1>一个入口，稳定使用主流 AI 模型。</h1>
+          <h1>One gateway, reliable access to leading AI models.</h1>
           <p>
-            面向产品、开发者和团队的模型访问网关。用统一 API 调用 Claude 与 OpenAI，减少接入差异，获得更稳定的响应和更清晰的用量记录。
+            A model access gateway for products, developers, and teams. Use a unified API to call Claude and OpenAI, reducing integration differences with stable responses and clear usage tracking.
           </p>
           <div className="landing-hero-actions">
             <Link className="btn primary" href={primaryHref}>{primaryLabel}</Link>
-            <Link className="btn" href="/model-square">浏览模型广场</Link>
-            <Link className="btn" href="/docs">查看 API 文档</Link>
+            <Link className="btn" href="/model-square">Model Square</Link>
+            <Link className="btn" href="/docs">API Docs</Link>
           </div>
         </div>
 
-        <div className="landing-console landing-orbit" aria-label="模型接入面板示意">
+        <div className="landing-console landing-orbit" aria-label="AI Gateway Dashboard Preview">
           <div className="landing-console-head">
             <span className="dot live" />
             <span className="mono">gateway.session</span>
@@ -75,37 +75,37 @@ export default async function Home() {
       <section id="routing" className="landing-band">
         <div className="band-copy">
           <span className="landing-kicker mono">one integration</span>
-          <h2>少写适配代码，多交付产品能力。</h2>
+          <h2>Write less glue code, ship more product.</h2>
         </div>
         <div className="landing-rail">
-          <div className="rail-row"><span className="mono">统一入口</span><strong>一个 Base URL 接入多类模型</strong></div>
-          <div className="rail-row"><span className="mono">兼容调用</span><strong>沿用熟悉的 OpenAI 风格接口</strong></div>
-          <div className="rail-row"><span className="mono">稳定体验</span><strong>把模型访问做成团队基础设施</strong></div>
+          <div className="rail-row"><span className="mono">unified entry</span><strong>One Base URL for multiple model providers</strong></div>
+          <div className="rail-row"><span className="mono">compatible</span><strong>Drop-in OpenAI-compatible API</strong></div>
+          <div className="rail-row"><span className="mono">reliable</span><strong>Model access as team infrastructure</strong></div>
         </div>
       </section>
 
       <section id="control" className="landing-panels">
         <div className="landing-panel tall">
           <span className="landing-kicker mono">teams</span>
-          <h3>让每个人都能安全接入。</h3>
-          <p>为团队成员提供独立访问凭证，调用记录和用量清晰可见。开发、测试、上线阶段都能沿用同一套入口。</p>
+          <h3>Secure access for everyone.</h3>
+          <p>Issue independent credentials for team members with transparent call logs and usage. Use the same gateway across dev, test, and production.</p>
         </div>
         <div className="landing-panel">
           <span className="landing-kicker mono">usage</span>
-          <h3>知道模型花在哪里。</h3>
-          <p>查看自己的请求、Token、延迟和成本趋势，定位消耗来源，不再靠猜。</p>
+          <h3>Know where your tokens go.</h3>
+          <p>Track requests, tokens, latency, and cost trends. Pinpoint consumption sources without guesswork.</p>
         </div>
         <div className="landing-panel">
           <span className="landing-kicker mono">ship</span>
-          <h3>从原型到生产更顺。</h3>
-          <p>聊天、代码助手、数据分析、Agent 工作流，都可以从同一个接口开始。</p>
+          <h3>From prototype to production.</h3>
+          <p>Chat, code assistants, data analysis, and Agent workflows — all start from the same interface.</p>
         </div>
       </section>
 
       <section className="landing-cta">
         <div>
           <span className="landing-kicker mono">start building</span>
-          <h2>把模型能力接进你的产品。</h2>
+          <h2>Integrate AI into your product.</h2>
         </div>
         <Link className="btn primary" href={primaryHref}>{primaryLabel}</Link>
       </section>

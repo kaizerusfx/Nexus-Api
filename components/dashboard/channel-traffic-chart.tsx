@@ -14,7 +14,7 @@ const COLORS = [
 
 export function ChannelTrafficChart({ data }: { data: ChannelTraffic[] }) {
   const total = data.reduce((sum, row) => sum + row.n, 0);
-  if (total === 0) return <div className="empty">暂无流量数据 <span className="mono">// waiting</span></div>;
+  if (total === 0) return <div className="empty">No traffic data <span className="mono">// waiting</span></div>;
 
   return (
     <div className="traffic-pie-wrap">
@@ -51,7 +51,7 @@ export function ChannelTrafficChart({ data }: { data: ChannelTraffic[] }) {
         </ResponsiveContainer>
         <div className="traffic-pie-total mono">
           <span>{total.toLocaleString()}</span>
-          <small>请求</small>
+          <small>requests</small>
         </div>
       </div>
       <div className="traffic-pie-legend">

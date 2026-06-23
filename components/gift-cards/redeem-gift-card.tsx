@@ -20,10 +20,10 @@ export function RedeemGiftCard({ embedded = false }: { embedded?: boolean }) {
         body: JSON.stringify({ code }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { toast(data.error || "核销失败"); return; }
+      if (!res.ok) { toast(data.error || "Redemption failed"); return; }
       setResult({ amountUsd: data.amountUsd, quotaUsd: data.quotaUsd });
       setCode("");
-      toast(`已增加额度 $${Number(data.amountUsd).toFixed(2)}`);
+      toast(`Added $${Number(data.amountUsd).toFixed(2)} to your balance`);
     } finally {
       setBusy(false);
     }
@@ -31,11 +31,11 @@ export function RedeemGiftCard({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <form className={`${embedded ? "" : "section "}gift-card-redeem`} onSubmit={submit}>
-      {!embedded && <h2>核销礼品卡</h2>}
-      {!embedded && <p className="dim">输入管理员发放的礼品卡卡号，核销成功后会增加到账户额度。</p>}
-      <div className="field"><label>礼品卡卡号</label><input className="mono" value={code} onChange={e => setCode(e.target.value)} placeholder="GC-XXXX-XXXX-XXXX-XXXX" autoFocus /></div>
-      <button className="btn primary" disabled={busy}>{busy ? "核销中…" : "核销礼品卡"}</button>
-      {result && <div className="gift-card-success mono">已增加 ${result.amountUsd.toFixed(2)}，当前额度 ${result.quotaUsd.toFixed(2)}</div>}
+      {!embedded && <h2>Redeem Gift Card</h2>}
+      {!embedded && <p className="dim">Enter the gift card code. Upon successful redemption, the amount will be added to your account.</p>}
+      <div className="field"><label>Gift Card Code</label><input className="mono" value={code} onChange={e => setCode(e.target.value)} placeholder="GC-XXXX-XXXX-XXXX-XXXX" autoFocus /></div>
+      <button className="btn primary" disabled={busy}>{busy ? "Redeeming…" : "Redeem Gift Card"}</button>
+      {result && <div className="gift-card-success mono">Added ${result.amountUsd.toFixed(2)}. Balance: ${result.quotaUsd.toFixed(2)}</div>}
     </form>
   );
 }

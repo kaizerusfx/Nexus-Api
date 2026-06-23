@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const code = typeof body.code === "string" ? body.code.trim() : "";
-  if (!email || !code) return NextResponse.json({ error: "请输入邮箱和验证码" }, { status: 400 });
+  if (!email || !code) return NextResponse.json({ error: "Please enter email and verification code" }, { status: 400 });
   const result = await verifyEmailCodeAsync(email, code);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   return activate(req, result.row.id, result.row.userId, false);
@@ -28,7 +28,7 @@ async function activate(req: NextRequest, verificationId: string, userId: string
       return (await pgDb.select().from(pgSchema.users).where(eq(pgSchema.users.id, userId)).limit(1))[0];
     })()
     : db.select().from(schema.users).where(eq(schema.users.id, userId)).get();
-  if (!user) return redirect ? redirectError(req, "用户不存在") : NextResponse.json({ error: "用户不存在" }, { status: 404 });
+  if (!user) return redirect ? redirectError(req, "User not found") : NextResponse.json({ error: "User not found" }, { status: 404 });
   await consumeVerificationAsync(verificationId);
   if (usePostgres()) {
     const { pgDb, pgSchema } = await import("@/lib/db/pg");

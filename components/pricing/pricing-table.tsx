@@ -104,8 +104,8 @@ export function PricingTable() {
   }
 
   async function save() {
-    if (!model.trim()) { toast("请输入模型"); return; }
-    if (existing) { toast("该模型已配置定价，请先删除旧定价"); return; }
+    if (!model.trim()) { toast("Please enter a model"); return; }
+    if (existing) { toast("This model already has pricing configured. Delete the old entry first."); return; }
     const r = await fetch("/api/model-prices", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -120,8 +120,8 @@ export function PricingTable() {
       }),
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) { toast(data.error || "保存定价失败"); return; }
-    toast("模型定价已保存");
+    if (!r.ok) { toast(data.error || "Failed to save pricing"); return; }
+    toast("Model pricing saved");
     setModel(""); setInput(""); setOutput(""); setCacheRead(""); setCacheCreation("");
     setOpen(false);
     load();
@@ -129,14 +129,14 @@ export function PricingTable() {
 
   async function remove(row: ModelPrice) {
     const r = await fetch(`/api/model-prices/${row.id}`, { method: "DELETE" });
-    if (r.ok) { toast("已删除模型定价"); load(); }
+    if (r.ok) { toast("Deleted model pricing"); load(); }
   }
 
   return (
     <>
       <div className="page-actions pricing-actions">
         <div className="pricing-provider-switch" aria-label="选择服务商">
-          <span className="pricing-provider-label">服务商</span>
+          <span className="pricing-provider-label">Provider</span>
           <button className={`pricing-provider-option claude ${provider === "claude" ? "active" : ""}`} onClick={() => { setProvider("claude"); setChannelId(""); setModel(""); }} type="button">
             <span>Claude</span>
             <small className="mono">{providerCounts.claude} models</small>
@@ -146,24 +146,24 @@ export function PricingTable() {
             <small className="mono">{providerCounts.openai} models</small>
           </button>
         </div>
-        <button className="btn primary" onClick={() => setOpen(true)}>+ 添加定价</button>
+        <button className="btn primary" onClick={() => setOpen(true)}>+ Add Pricing</button>
       </div>
 
       {open && (
         <div className="modal-backdrop" onClick={() => setOpen(false)}>
           <div className="modal pricing-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>添加模型定价</h2>
-              <button className="modal-close" onClick={() => setOpen(false)} aria-label="关闭">×</button>
+              <h2>Add Model Pricing</h2>
+              <button className="modal-close" onClick={() => setOpen(false)} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
               <div className="field">
                 <label>渠道</label>
-                <Select className="fill-select" value={channelId || "__default"} onChange={v => { setChannelId(v === "__default" ? "" : v); setModel(""); }} options={[{ value: "__default", label: `${provider === "claude" ? "Claude" : "OpenAI"} 默认价` }, ...channels.filter(c => c.type === provider).map(c => ({ value: c.id, label: `${c.name} (${c.type})` }))]} />
+                <Select className="fill-select" value={channelId || "__default"} onChange={v => { setChannelId(v === "__default" ? "" : v); setModel(""); }} options={[{ value: "__default", label: `${provider === "claude" ? "Claude" : "OpenAI"} Default` }, ...channels.filter(c => c.type === provider).map(c => ({ value: c.id, label: `${c.name} (${c.type})` }))]} />
               </div>
               <div className="field">
                 <label>模型</label>
-                <Select className="fill-select" editable value={model} onChange={setModel} placeholder="选择或输入模型 ID" options={modelOptions.map(m => { const used = prices.some(row => (row.channelId ?? "") === channelId && row.model === m); return { value: m, label: m, hint: used ? "已定价" : undefined, disabled: used }; })} />
+                <Select className="fill-select" editable value={model} onChange={setModel} placeholder="Select or type model ID" options={modelOptions.map(m => { const used = prices.some(row => (row.channelId ?? "") === channelId && row.model === m); return { value: m, label: m, hint: used ? "Has pricing" : undefined, disabled: used }; })} />
               </div>
               <div className="field-row">
                 <div className="field"><label>输入单价</label><input className="mono" value={input} onChange={e => setInput(e.target.value)} placeholder="$/M Token" /></div>
@@ -173,7 +173,7 @@ export function PricingTable() {
                 <div className="field"><label>命中缓存</label><input className="mono" value={cacheRead} onChange={e => setCacheRead(e.target.value)} placeholder="$/M Token" /></div>
                 <div className="field"><label>创建缓存</label><input className="mono" value={cacheCreation} onChange={e => setCacheCreation(e.target.value)} placeholder="$/M Token" /></div>
               </div>
-              {existing && <div className="pricing-error">该渠道下该模型已配置定价，请先删除旧定价后再新增。</div>}
+              {existing && <div className="pricing-error">This channel+model already has pricing. Delete the old entry first.</div>}
             </div>
             <div className="modal-foot">
               <button className="btn ghost" onClick={() => setOpen(false)}>取消</button>
@@ -184,7 +184,7 @@ export function PricingTable() {
       )}
 
       <div className="list-toolbar">
-        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索模型定价" />
+        <Input tone="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search model pricing" />
         <span className="spacer" />
         <span className="mono dim">{loading ? <span className="loading-spinner" aria-label="加载中" /> : `${total} prices`}</span>
       </div>
@@ -205,17 +205,17 @@ export function PricingTable() {
         </thead>
         <tbody>
           {loading && <tr><td colSpan={8} className="empty"><span className="loading-spinner" aria-label="加载中" /></td></tr>}
-          {!loading && prices.length === 0 && <tr><td colSpan={8} className="empty">暂无匹配定价，未配置的模型成本按 0 计算。</td></tr>}
+          {!loading && prices.length === 0 && <tr><td colSpan={8} className="empty">No matching pricing. Unconfigured models are billed at $0.</td></tr>}
           {sortedRows.map(row => (
             <tr key={row.id}>
               <td><span className={`type-pill ${row.provider}`}>{row.provider}</span></td>
-              <td>{row.channelId ? channelNames.get(row.channelId) ?? row.channelId : <span className="dim">默认价</span>}</td>
+              <td>{row.channelId ? channelNames.get(row.channelId) ?? row.channelId : <span className="dim">Default</span>}</td>
               <td className="mono">{row.model}</td>
               <td className="mono">${row.inputPricePerMTok}/M Token</td>
               <td className="mono">${row.outputPricePerMTok}/M Token</td>
               <td className="mono">${row.cacheReadPricePerMTok}/M Token</td>
               <td className="mono">${row.cacheCreationPricePerMTok}/M Token</td>
-              <td className="right"><button className="btn sm ghost danger" onClick={() => remove(row)}>删除</button></td>
+              <td className="right"><button className="btn sm ghost danger" onClick={() => remove(row)}>Delete</button></td>
             </tr>
           ))}
         </tbody>

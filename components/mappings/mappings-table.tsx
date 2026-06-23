@@ -116,8 +116,8 @@ export function MappingsTable() {
 
   async function save() {
     const inboundList = inboundModels.split(/\n+/).map(x => x.trim()).filter(Boolean);
-    if (inboundList.length === 0) { toast("请输入入站模型"); return; }
-    if (!upstreamModel) { toast("请选择上游模型"); return; }
+    if (inboundList.length === 0) { toast("Please enter inbound model(s)"); return; }
+    if (!upstreamModel) { toast("Please select an upstream model"); return; }
 
     if (editing) {
       const r = await fetch(`/api/model-mappings/${editing.id}`, {
@@ -126,8 +126,8 @@ export function MappingsTable() {
         body: JSON.stringify({ targetProvider, inboundModel: inboundList[0], upstreamModel, channelIds }),
       });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) { toast(data.error || "更新失败"); return; }
-      toast("已更新模型映射");
+      if (!r.ok) { toast(data.error || "Update failed"); return; }
+      toast("Mapping updated");
       resetForm();
       setOpen(false);
       load();
@@ -185,7 +185,7 @@ export function MappingsTable() {
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
               <h2>{editing ? "编辑模型映射" : "添加模型映射"}</h2>
-              <button className="modal-close" onClick={() => { resetForm(); setOpen(false); }} aria-label="关闭">×</button>
+              <button className="modal-close" onClick={() => { resetForm(); setOpen(false); }} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
               <div className="field">
@@ -205,7 +205,7 @@ export function MappingsTable() {
                   onChange={v => { setTargetProvider(v as "claude" | "openai"); setUpstreamModel(""); setChannelIds([]); }}
                   options={[{ value: "claude", label: "claude" }, { value: "openai", label: "openai" }]}
                 />
-                <div className="hint">上游服务商不同于入站服务商时，会启用协议转换。</div>
+                <div className="hint">Protocol conversion is enabled when upstream provider differs from inbound.</div>
               </div>
               <div className="field">
                 <label>绑定渠道</label>
@@ -220,9 +220,9 @@ export function MappingsTable() {
                       {c.name}
                     </button>
                   ))}
-                  {channels.filter(c => c.enabled && c.type === targetProvider).length === 0 && <span className="hint">没有启用渠道</span>}
+                  {channels.filter(c => c.enabled && c.type === targetProvider).length === 0 && <span className="hint">No enabled channels</span>}
                 </div>
-                <div className="hint">不选表示该上游服务商全部启用渠道。</div>
+                <div className="hint">Unselected = all enabled channels for this provider.</div>
               </div>
               <div className="field">
                 <label>入站模型</label>
@@ -230,10 +230,10 @@ export function MappingsTable() {
                   className="mono"
                   value={inboundModels}
                   onChange={e => setInboundModels(e.target.value)}
-                  placeholder={"调用方使用的模型名，每行一个\n例如：claude-sonnet\n例如：sonnet-latest"}
+                  placeholder={"One model name per line\ne.g. claude-sonnet\ne.g. sonnet-latest"}
                   rows={editing ? 2 : 5}
                 />
-                <div className="hint">{editing ? "编辑时只使用第一行。" : "每行创建一条映射；同一模型可以重复添加，用于聚合多个渠道。"}</div>
+                <div className="hint">{editing ? "Only the first line is used when editing." : "Each line creates one mapping. You can add the same model multiple times to aggregate channels."}</div>
               </div>
               <div className="field">
                 <label>上游模型</label>
@@ -241,11 +241,11 @@ export function MappingsTable() {
                   className="fill-select"
                   value={upstreamModel}
                   onChange={setUpstreamModel}
-                  placeholder={upstreamModels.length ? "选择或手动输入上游模型" : "手动输入上游模型"}
+                  placeholder={upstreamModels.length ? "Select or type upstream model" : "Type upstream model manually"}
                   editable
                   options={upstreamModels.map(model => ({ value: model, label: model }))}
                 />
-                {upstreamModels.length === 0 && <div className="hint">请先到渠道页配置或拉取该服务商的模型列表。</div>}
+                {upstreamModels.length === 0 && <div className="hint">Configure or fetch the provider model list in the Channels page first.</div>}
               </div>
               {failures.length > 0 && (
                 <div className="mapping-failures mono">
@@ -254,8 +254,8 @@ export function MappingsTable() {
               )}
             </div>
             <div className="modal-foot">
-              <button className="btn ghost" onClick={() => { resetForm(); setOpen(false); }}>取消</button>
-              <button className="btn primary" onClick={save}>保存</button>
+              <button className="btn ghost" onClick={() => { resetForm(); setOpen(false); }}>Cancel</button>
+              <button className="btn primary" onClick={save}>Save</button>
             </div>
           </div>
         </div>
@@ -265,31 +265,31 @@ export function MappingsTable() {
       <table className="table">
         <thead>
           <tr>
-            {sortHeader("provider", "入站服务商")}
-            {sortHeader("inboundModel", "入站模型")}
-            {sortHeader("targetProvider", "上游服务商")}
-            {sortHeader("upstreamModel", "上游模型")}
-            {sortHeader("channels", "绑定渠道")}
-            {sortHeader("createdAt", "创建时间")}
-            <th className="right">操作</th>
+            {sortHeader("provider", "Inbound Provider")}
+            {sortHeader("inboundModel", "Inbound Model")}
+            {sortHeader("targetProvider", "Upstream Provider")}
+            {sortHeader("upstreamModel", "Upstream Model")}
+            {sortHeader("channels", "Bound Channels")}
+            {sortHeader("createdAt", "Created")}
+            <th className="right">Actions</th>
           </tr>
         </thead>
         <tbody>
           {loading && <tr><td colSpan={7} className="empty"><span className="loading-spinner" aria-label="加载中" /></td></tr>}
-          {!loading && rows.length === 0 && <tr><td colSpan={7} className="empty">暂无匹配映射</td></tr>}
+          {!loading && rows.length === 0 && <tr><td colSpan={7} className="empty">No matching mappings</td></tr>}
           {sortedRows.map(row => (
             <tr key={row.id}>
               <td><span className={`type-pill ${row.provider}`}>{row.provider}</span></td>
               <td className="mono">{row.inboundModel}</td>
               <td><span className={`type-pill ${row.targetProvider ?? row.provider}`}>{row.targetProvider ?? row.provider}</span></td>
               <td className="mono">{row.upstreamModel}</td>
-              <td className="mono dim" title={row.channelIds?.length ? row.channelIds.map(id => channelNames.get(id) ?? id).join(", ") : "全部渠道"}>
+              <td className="mono dim" title={row.channelIds?.length ? row.channelIds.map(id => channelNames.get(id) ?? id).join(", ") : "All channels"}>
                 {row.channelIds?.length ? row.channelIds.map(id => channelNames.get(id) ?? id).join(", ") : "全部"}
               </td>
               <td className="mono dim">{formatShanghaiDate(row.createdAt)}</td>
               <td className="right">
-                <button className="btn sm ghost" onClick={() => openEdit(row)}>编辑</button>{" "}
-                <button className="btn sm ghost danger" onClick={() => remove(row)}>删除</button>
+                <button className="btn sm ghost" onClick={() => openEdit(row)}>Edit</button>{" "}
+                <button className="btn sm ghost danger" onClick={() => remove(row)}>Delete</button>
               </td>
             </tr>
           ))}
